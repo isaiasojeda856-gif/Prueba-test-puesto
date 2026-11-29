@@ -4065,17 +4065,17 @@
 
                 root.innerHTML = `
                     <style>
-                        #aj-wrap * { box-sizing: border-box; }
-                        #aj-wrap { max-width: 540px; margin: 0 auto; }
-                        .aj-card { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 12px; padding: 14px; margin-bottom: 12px; }
-                        .aj-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-                        .aj-btn { background: var(--header-bg); color: #fff; border: none; border-radius: 8px; padding: 9px 12px; font-size: 0.85rem; font-weight: 700; cursor: pointer; }
+                        #aj-wrap, #aj-wrap * { box-sizing: border-box; }
+                        #aj-wrap { width: 100%; max-width: 540px; min-width: 0; margin: 0 auto; }
+                        .aj-card { width: 100%; min-width: 0; background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 12px; padding: 14px; margin-bottom: 12px; }
+                        .aj-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; min-width: 0; }
+                        .aj-btn { background: var(--header-bg); color: #fff; border: none; border-radius: 8px; padding: 9px 12px; font-size: 0.85rem; font-weight: 700; cursor: pointer; flex-shrink: 0; }
                         .aj-btn.sec { background: var(--input-bg); color: var(--text-color); border: 1px solid var(--border-color); }
                         .aj-btn.ok { background: #00b894; color: #fff; }
                         .aj-btn.warn { background: #d63031; color: #fff; }
-                        .aj-input { flex: 1; min-width: 120px; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border-color); background: var(--input-bg); color: var(--text-color); font-size: 0.88rem; }
-                        .aj-board { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); grid-template-rows: repeat(8, minmax(0, 1fr)); width: 100%; max-width: 100%; aspect-ratio: 1 / 1; height: auto; border: 2px solid var(--border-color); border-radius: 8px; overflow: hidden; user-select: none; }
-                        .aj-sq { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; min-width: 0; min-height: 0; aspect-ratio: 1 / 1; line-height: 1; padding: 0; margin: 0; font-size: clamp(1.1rem, 4.8vw, 2.15rem); cursor: pointer; position: relative; overflow: hidden; }
+                        .aj-input { flex: 1 1 120px; min-width: 0; max-width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border-color); background: var(--input-bg); color: var(--text-color); font-size: 0.88rem; }
+                        .aj-board { display: grid !important; grid-template-columns: repeat(8, minmax(0, 1fr)) !important; grid-template-rows: repeat(8, 1fr) !important; width: 100% !important; max-width: 100% !important; aspect-ratio: 1 / 1 !important; height: auto !important; border: 2px solid var(--border-color); border-radius: 8px; overflow: hidden; user-select: none; }
+                        .aj-sq { display: flex !important; align-items: center !important; justify-content: center !important; width: 100% !important; height: 100% !important; min-width: 0 !important; min-height: 0 !important; aspect-ratio: 1 / 1 !important; line-height: 1 !important; padding: 0 !important; margin: 0 !important; font-size: clamp(1rem, 4.5vw, 2.15rem); cursor: pointer; position: relative; overflow: hidden; }
                         .aj-sq.light { background: #ebecd0; color: #1e293b; }
                         .aj-sq.dark { background: #779556; color: #0f172a; }
                         .aj-sq.sel { outline: 3px solid #f1c40f; outline-offset: -3px; }
@@ -4175,6 +4175,25 @@
                     return { id: 'usr_' + (d || 'guardia'), nombre: n, dni: d };
                 }
 
+                function normalizeBoardFromCloud(rawBoard) {
+                    const out = Array.from({ length: 8 }, () => Array(8).fill(null));
+                    if (!rawBoard) return out;
+                    for (let r = 0; r < 8; r++) {
+                        const row = Array.isArray(rawBoard) ? rawBoard[r] : (rawBoard[r] || rawBoard[String(r)]);
+                        if (!row) continue;
+                        for (let c = 0; c < 8; c++) {
+                            const val = Array.isArray(row) ? row[c] : (row[c] || row[String(c)]);
+                            out[r][c] = (typeof val === 'string' && val.length >= 2) ? val : null;
+                        }
+                    }
+                    return out;
+                }
+
+                function serializeBoardForCloud(b) {
+                    const norm = normalizeBoardFromCloud(b);
+                    return norm.map(row => row.map(cell => cell || ""));
+                }
+
                 function initialPosition() {
                     const back = ['R', 'N', 'B', 'Q', 'K', 'B', 'N', 'R'];
                     const b = Array.from({ length: 8 }, () => Array(8).fill(null));
@@ -4207,6 +4226,7 @@
                 }
 
                 function isSquareAttacked(board, r, c, byColor) {
+                    board = normalizeBoardFromCloud(board);
                     const pawnDir = byColor === 'w' ? 1 : -1;
                     for (const dc of [-1, 1]) {
                         const pr = r + pawnDir, pc = c + dc;
@@ -4250,6 +4270,7 @@
                 }
 
                 function isInCheck(board, color) {
+                    board = normalizeBoardFromCloud(board);
                     const k = findKing(board, color);
                     if (!k) return false;
                     return isSquareAttacked(board, k.r, k.c, color === 'w' ? 'b' : 'w');
@@ -4257,7 +4278,7 @@
 
                 function generatePseudoMoves(pos, color) {
                     const moves = [];
-                    const b = pos.board;
+                    const b = normalizeBoardFromCloud(pos.board);
                     const enemy = color === 'w' ? 'b' : 'w';
 
                     for (let r = 0; r < 8; r++) {
@@ -4343,7 +4364,7 @@
                 }
 
                 function applyMoveToPos(pos, mv) {
-                    const nb = cloneBoard(pos.board);
+                    const nb = normalizeBoardFromCloud(pos.board);
                     const piece = nb[mv.from.r][mv.from.c];
                     const color = piece[0];
                     const nextCast = Object.assign({ wK: false, wQ: false, bK: false, bQ: false }, pos.castling || {});
@@ -4382,6 +4403,7 @@
                 }
 
                 function evaluateBoard(board) {
+                    board = normalizeBoardFromCloud(board);
                     let score = 0;
                     for (let r = 0; r < 8; r++) {
                         for (let c = 0; c < 8; c++) {
@@ -4524,6 +4546,7 @@
                     const statusEl = document.getElementById('ajStatus');
                     if (!boardEl || !statusEl || !state.board) return;
 
+                    state.board = normalizeBoardFromCloud(state.board);
                     boardEl.innerHTML = '';
                     const flip = state.modo === 'online' && state.myColor === 'b';
 
@@ -4569,7 +4592,7 @@
                     if (state.modo === 'online' && state.roomCode) {
                         const st = checkGameStatus();
                         db.ref(`${AJ_ROOT_PATH}/salas/${state.roomCode}`).update({
-                            board: state.board, turno: state.turn, castling: state.castling,
+                            board: serializeBoardForCloud(state.board), turno: state.turn, castling: state.castling,
                             enPassant: state.enPassant, lastMove: state.lastMove,
                             estado: st.over ? 'finalizada' : 'jugando', resultado: st.winner || null
                         });
@@ -4631,9 +4654,9 @@
                         if (room.blancas && room.blancas.id === jug.id) state.myColor = 'w';
                         else if (room.negras && room.negras.id === jug.id) state.myColor = 'b';
 
-                        if (room.board) state.board = room.board;
+                        if (room.board) state.board = normalizeBoardFromCloud(room.board);
                         if (room.turno) state.turn = room.turno;
-                        if (room.castling) state.castling = room.castling;
+                        if (room.castling) state.castling = Object.assign({ wK: false, wQ: false, bK: false, bQ: false }, room.castling);
                         state.enPassant = room.enPassant || null;
                         state.lastMove = room.lastMove || null;
                         state.gameOver = room.estado === 'finalizada';
@@ -4675,7 +4698,7 @@
                             const init = initialPosition();
                             state.eloAppliedForRoom = null;
                             db.ref(`${AJ_ROOT_PATH}/salas/${state.roomCode}`).update({
-                                board: init.board, turno: 'w', castling: init.castling,
+                                board: serializeBoardForCloud(init.board), turno: 'w', castling: init.castling,
                                 enPassant: null, lastMove: null, estado: 'jugando', resultado: null
                             });
                         } else { loadInitialState(); renderBoard(); }
@@ -4705,7 +4728,7 @@
                         state.eloAppliedForRoom = null;
                         document.getElementById('ajCodigoSalaInput').value = code;
                         db.ref(`${AJ_ROOT_PATH}/salas/${code}`).set({
-                            codigo: code, estado: 'esperando', board: init.board, turno: 'w',
+                            codigo: code, estado: 'esperando', board: serializeBoardForCloud(init.board), turno: 'w',
                             castling: init.castling, enPassant: null, lastMove: null, resultado: null,
                             blancas: { id: jug.id, nombre: jug.nombre, elo }
                         });
