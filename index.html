@@ -3527,8 +3527,11 @@
                 return `<div class="seasonal-meteor-v3" style="top:72px;right:18%;animation-delay:0.5s;"></div>`;
             }
 
-            // Pueblo vivo con mayor detalle arquitectónico, faroles, chimeneas y decoraciones de evento
+            // Pueblo vivo con horizonte de edificios a lo lejos para todos los eventos, faroles, chimeneas y decoraciones
             function construirPuebloInferior(evento, oscuro) {
+                const horizonteLejos = oscuro ? "#111827" : "#94a3b8";
+                const horizonteBorde = oscuro ? "#1f2937" : "#64748b";
+                const ventanaLejana = oscuro ? "rgba(253, 224, 71, 0.28)" : "rgba(255, 255, 255, 0.32)";
                 const suelo = oscuro ? "#0b1120" : "#cbd5e1";
                 const vereda = oscuro ? "#1e293b" : "#e2e8f0";
                 const muroA = oscuro ? "#1e293b" : "#f1f5f9";
@@ -3609,6 +3612,40 @@
                 return `
                     <div class="seasonal-village-wrap">
                         <svg class="seasonal-village-svg" viewBox="0 0 400 78" preserveAspectRatio="none" fill="none">
+                            <!-- Edificios a lo lejos (horizonte de fondo para todos los eventos) -->
+                            <g opacity="0.62">
+                                <rect x="8" y="24" width="22" height="38" fill="${horizonteLejos}" stroke="${horizonteBorde}" stroke-width="0.6"/>
+                                <rect x="12" y="29" width="3" height="4" fill="${ventanaLejana}"/>
+                                <rect x="21" y="29" width="3" height="4" fill="${ventanaLejana}"/>
+                                <rect x="12" y="38" width="3" height="4" fill="${ventanaLejana}"/>
+                                <rect x="21" y="38" width="3" height="4" fill="${ventanaLejana}"/>
+
+                                <rect x="78" y="16" width="26" height="46" fill="${horizonteLejos}" stroke="${horizonteBorde}" stroke-width="0.6"/>
+                                <line x1="91" y1="16" x2="91" y2="9" stroke="${horizonteBorde}" stroke-width="1.1"/>
+                                <rect x="83" y="22" width="4" height="4" fill="${ventanaLejana}"/>
+                                <rect x="95" y="22" width="4" height="4" fill="${ventanaLejana}"/>
+                                <rect x="83" y="31" width="4" height="4" fill="${ventanaLejana}"/>
+                                <rect x="95" y="31" width="4" height="4" fill="${ventanaLejana}"/>
+
+                                <rect x="108" y="28" width="24" height="34" fill="${horizonteLejos}" stroke="${horizonteBorde}" stroke-width="0.6"/>
+                                <rect x="113" y="34" width="3.5" height="4" fill="${ventanaLejana}"/>
+                                <rect x="123" y="34" width="3.5" height="4" fill="${ventanaLejana}"/>
+
+                                <rect x="214" y="14" width="28" height="48" fill="${horizonteLejos}" stroke="${horizonteBorde}" stroke-width="0.6"/>
+                                <rect x="219" y="20" width="4" height="4" fill="${ventanaLejana}"/>
+                                <rect x="232" y="20" width="4" height="4" fill="${ventanaLejana}"/>
+                                <rect x="219" y="29" width="4" height="4" fill="${ventanaLejana}"/>
+                                <rect x="232" y="29" width="4" height="4" fill="${ventanaLejana}"/>
+
+                                <rect x="294" y="21" width="25" height="41" fill="${horizonteLejos}" stroke="${horizonteBorde}" stroke-width="0.6"/>
+                                <rect x="299" y="27" width="3.5" height="4" fill="${ventanaLejana}"/>
+                                <rect x="310" y="27" width="3.5" height="4" fill="${ventanaLejana}"/>
+
+                                <rect x="378" y="18" width="18" height="44" fill="${horizonteLejos}" stroke="${horizonteBorde}" stroke-width="0.6"/>
+                                <rect x="382" y="24" width="3" height="4" fill="${ventanaLejana}"/>
+                                <rect x="389" y="24" width="3" height="4" fill="${ventanaLejana}"/>
+                            </g>
+
                             <!-- Calzada y vereda -->
                             <rect x="0" y="64" width="400" height="14" fill="${suelo}"/>
                             <rect x="0" y="61" width="400" height="4" fill="${vereda}"/>
