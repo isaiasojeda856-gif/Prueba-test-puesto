@@ -1,3 +1,6 @@
+Icono de HTML
+puesto2_juegos_ajedrez
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -566,7 +569,7 @@
             text-align: center;
             letter-spacing: 0.5px;
         }
-    
+
         /* =========================================================
            EFECTOS VISUALES ESTACIONALES V3: PUEBLO DETALLADO Y CIELO DE ALTA CALIDAD
            No bloquean clics ni interfieren con la interfaz o herramientas
@@ -1140,6 +1143,31 @@
                         <p>Selección y formato idéntico a la planilla oficial</p>
                     </div>
                 </div>
+
+                <div class="menu-card" onclick="openJuegosMenu()">
+                    <div class="menu-icon icon-tools">🎮</div>
+                    <div class="menu-info">
+                        <h3>JUEGOS</h3>
+                        <p>Ajedrez y ranking Elo del puesto</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SUBMENÚ DE JUEGOS -->
+            <div id="form-juegos" style="display: none;">
+                <h2 class="section-title">🎮 Juegos</h2>
+                <div class="menu-card" onclick="openAjedrezForm()">
+                    <div class="menu-icon icon-qr">♟️</div>
+                    <div class="menu-info">
+                        <h3>AJEDREZ</h3>
+                        <p>Entrar al ajedrez con tu usuario de sesión y ranking Elo</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- APARTADO AJEDREZ -->
+            <div id="form-ajedrez" style="display: none;">
+                <div id="ajedrez-host-root"></div>
             </div>
 
             <!-- APARTADO NUEVO 1: ESCANEAR QR DE RECORRIDO -->
@@ -1929,6 +1957,8 @@
             document.getElementById('form-rondin').style.display = 'none';
             document.getElementById('form-guardia').style.display = 'none';
             document.getElementById('form-francos').style.display = 'none';
+            if (document.getElementById('form-juegos')) document.getElementById('form-juegos').style.display = 'none';
+            if (document.getElementById('form-ajedrez')) document.getElementById('form-ajedrez').style.display = 'none';
         }
 
         function openQrScannerForm() {
@@ -3094,8 +3124,16 @@
             const formRondin = document.getElementById('form-rondin');
             const formGuardia = document.getElementById('form-guardia');
             const formFrancos = document.getElementById('form-francos');
+            const formJuegos = document.getElementById('form-juegos');
+            const formAjedrez = document.getElementById('form-ajedrez');
 
-            if (formQr.style.display === 'block' || formRuta.style.display === 'block' || formRondin.style.display === 'block' || formGuardia.style.display === 'block' || formFrancos.style.display === 'block') {
+            if (formAjedrez && formAjedrez.style.display === 'block') {
+                openJuegosMenu();
+            } else if (formJuegos && formJuegos.style.display === 'block') {
+                ocultarTodosSubformulariosHerramientas();
+                document.getElementById('tools-menu').style.display = 'block';
+                document.getElementById('back-icon').style.display = 'inline';
+            } else if (formQr.style.display === 'block' || formRuta.style.display === 'block' || formRondin.style.display === 'block' || formGuardia.style.display === 'block' || formFrancos.style.display === 'block') {
                 ocultarTodosSubformulariosHerramientas();
                 document.getElementById('tools-menu').style.display = 'block';
                 document.getElementById('back-icon').style.display = 'inline';
@@ -3344,7 +3382,7 @@
 
             window.open("https://wa.me/?text=" + encodeURIComponent(mensaje), '_blank');
         }
-    
+
         // =========================================================
         // MOTOR DE EFECTOS VISUALES ESTACIONALES V3 (PUEBLO VIVO + CIELO)
         // =========================================================
@@ -3828,6 +3866,715 @@
             }
         })();
 
+
+        // ==========================================
+        // MÓDULO AJEDREZ EN PESTAÑA JUEGOS (AISLADO)
+        // ==========================================
+        function openJuegosMenu() {
+            try {
+                ocultarTodosSubformulariosHerramientas();
+                document.getElementById('form-juegos').style.display = 'block';
+                document.getElementById('back-icon').style.display = 'inline';
+            } catch (e) {}
+        }
+
+        function openAjedrezForm() {
+            try {
+                ocultarTodosSubformulariosHerramientas();
+                document.getElementById('form-ajedrez').style.display = 'block';
+                document.getElementById('back-icon').style.display = 'inline';
+                if (window.AjedrezPuesto2 && typeof window.AjedrezPuesto2.onOpen === 'function') {
+                    window.AjedrezPuesto2.onOpen();
+                }
+            } catch (e) {}
+        }
+
+        (() => {
+            try {
+                const root = document.getElementById('ajedrez-host-root');
+                if (!root || typeof firebase === 'undefined') return;
+
+                const AJ_ROOT_PATH = 'ajedrez';
+                const ELO_INICIAL = 1200;
+                const K_FACTOR = 24;
+
+                const PIECE_UNICODE = {
+                    wK: '♔', wQ: '♕', wR: '♖', wB: '♗', wN: '♘', wP: '♙',
+                    bK: '♚', bQ: '♛', bR: '♜', bB: '♝', bN: '♞', bP: '♟'
+                };
+                const PIECE_VAL = { P: 100, N: 320, B: 330, R: 500, Q: 900, K: 20000 };
+
+                root.innerHTML = `
+                    <style>
+                        #aj-wrap * { box-sizing: border-box; }
+                        #aj-wrap { max-width: 540px; margin: 0 auto; }
+                        .aj-card { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 12px; padding: 14px; margin-bottom: 12px; }
+                        .aj-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+                        .aj-btn { background: var(--header-bg); color: #fff; border: none; border-radius: 8px; padding: 9px 12px; font-size: 0.85rem; font-weight: 700; cursor: pointer; }
+                        .aj-btn.sec { background: var(--input-bg); color: var(--text-color); border: 1px solid var(--border-color); }
+                        .aj-btn.ok { background: #00b894; color: #fff; }
+                        .aj-btn.warn { background: #d63031; color: #fff; }
+                        .aj-input { flex: 1; min-width: 120px; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border-color); background: var(--input-bg); color: var(--text-color); font-size: 0.88rem; }
+                        .aj-board { display: grid; grid-template-columns: repeat(8, 1fr); width: 100%; aspect-ratio: 1 / 1; border: 2px solid var(--border-color); border-radius: 8px; overflow: hidden; user-select: none; }
+                        .aj-sq { display: flex; align-items: center; justify-content: center; font-size: clamp(1.4rem, 6.2vw, 2.35rem); cursor: pointer; position: relative; }
+                        .aj-sq.light { background: #ebecd0; color: #1e293b; }
+                        .aj-sq.dark { background: #779556; color: #0f172a; }
+                        .aj-sq.sel { outline: 3px solid #f1c40f; outline-offset: -3px; }
+                        .aj-sq.last { box-shadow: inset 0 0 0 3px rgba(0, 132, 209, 0.75); }
+                        .aj-sq.hint::after { content: ""; width: 28%; height: 28%; border-radius: 50%; background: rgba(15, 23, 42, 0.35); }
+                        .aj-status { font-size: 0.85rem; font-weight: 700; padding: 8px 10px; border-radius: 8px; background: var(--input-bg); border: 1px solid var(--border-color); margin: 10px 0; }
+                        .aj-rank-item { display: flex; justify-content: space-between; align-items: center; padding: 7px 10px; border-radius: 8px; background: var(--input-bg); border: 1px solid var(--border-color); margin-bottom: 6px; font-size: 0.82rem; }
+                    </style>
+                    <div id="aj-wrap">
+                        <h2 class="section-title">♟️ Ajedrez &bull; Elo</h2>
+
+                        <div class="aj-card">
+                            <div style="font-size:0.78rem; color:var(--text-muted); margin-bottom:4px;">Jugador conectado desde la sesión:</div>
+                            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+                                <strong id="ajJugadorLabel" style="font-size:0.95rem; color:var(--header-bg);">Guardia</strong>
+                                <span id="ajEloBadge" style="background:rgba(0,184,148,0.16); color:#00b894; padding:3px 9px; border-radius:999px; font-size:0.8rem; font-weight:700;">Elo 1200</span>
+                            </div>
+                        </div>
+
+                        <div class="aj-card">
+                            <div class="aj-row" style="margin-bottom:10px;">
+                                <button type="button" class="aj-btn ok" id="ajBtnModoIa" onclick="window.AjedrezPuesto2.setModo('ia')">🤖 1 Jugador (IA)</button>
+                                <button type="button" class="aj-btn sec" id="ajBtnModoOnline" onclick="window.AjedrezPuesto2.setModo('online')">🌐 Multijugador</button>
+                            </div>
+
+                            <div id="ajPanelIa">
+                                <div class="aj-row">
+                                    <select id="ajNivelIa" class="aj-input">
+                                        <option value="1">Nivel 1 (Casual)</option>
+                                        <option value="2" selected>Nivel 2 (Táctico)</option>
+                                        <option value="3">Nivel 3 (Avanzado)</option>
+                                    </select>
+                                    <button type="button" class="aj-btn" onclick="window.AjedrezPuesto2.nuevaPartidaIa()">Nueva Partida</button>
+                                </div>
+                            </div>
+
+                            <div id="ajPanelOnline" style="display:none;">
+                                <div class="aj-row" style="margin-bottom:8px;">
+                                    <button type="button" class="aj-btn ok" onclick="window.AjedrezPuesto2.crearSala()">➕ Crear Sala</button>
+                                    <input type="text" id="ajCodigoSalaInput" class="aj-input" placeholder="Código sala (ej: AJ-1234)" maxlength="12" style="text-transform:uppercase;">
+                                    <button type="button" class="aj-btn" onclick="window.AjedrezPuesto2.unirseSala()">Unirse</button>
+                                </div>
+                                <div id="ajSalaInfo" style="font-size:0.78rem; color:var(--text-muted);">Sin sala activa. Creá una o ingresá un código.</div>
+                            </div>
+                        </div>
+
+                        <div class="aj-card">
+                            <div id="ajStatus" class="aj-status">Listo para jugar.</div>
+                            <div id="ajBoard" class="aj-board"></div>
+                            <div class="aj-row" style="margin-top:10px;">
+                                <button type="button" class="aj-btn sec" onclick="window.AjedrezPuesto2.reiniciarTablero()">🔄 Reiniciar</button>
+                                <button type="button" class="aj-btn warn" onclick="window.AjedrezPuesto2.rendirse()">🏳️ Rendirse</button>
+                            </div>
+                        </div>
+
+                        <div class="aj-card">
+                            <h3 style="font-size:0.92rem; color:var(--header-bg); margin-bottom:8px;">🏆 Ranking Elo</h3>
+                            <div id="ajRankingLista"><div style="font-size:0.8rem; color:var(--text-muted);">Cargando ranking...</div></div>
+                        </div>
+                    </div>
+                `;
+
+                const state = {
+                    modo: 'ia',
+                    board: null,
+                    turn: 'w',
+                    castling: null,
+                    enPassant: null,
+                    lastMove: null,
+                    selected: null,
+                    legalMoves: [],
+                    gameOver: false,
+                    roomCode: null,
+                    myColor: 'w',
+                    roomData: null,
+                    roomRef: null,
+                    ranking: {},
+                    eloAppliedForRoom: null
+                };
+
+                function getJugadorSesion() {
+                    try {
+                        if (typeof obtenerSesionActiva === 'function') {
+                            const s = obtenerSesionActiva();
+                            if (s && s.nombre) {
+                                const dniClean = String(s.dni || 'sin_dni').replace(/[^a-zA-Z0-9_-]/g, '');
+                                return {
+                                    id: 'usr_' + (dniClean || s.nombre.trim().toLowerCase().replace(/[^a-z0-9]+/g, '_')),
+                                    nombre: s.nombre.trim(),
+                                    dni: dniClean
+                                };
+                            }
+                        }
+                    } catch (e) {}
+                    const n = (localStorage.getItem('bs_session_nombre') || localStorage.getItem('bs_guard_name') || 'Guardia Puesto 2').trim();
+                    const d = (localStorage.getItem('bs_session_dni') || localStorage.getItem('bs_guard_legajo') || '0000').trim().replace(/[^a-zA-Z0-9_-]/g, '');
+                    return { id: 'usr_' + (d || 'guardia'), nombre: n, dni: d };
+                }
+
+                function initialPosition() {
+                    const back = ['R', 'N', 'B', 'Q', 'K', 'B', 'N', 'R'];
+                    const b = Array.from({ length: 8 }, () => Array(8).fill(null));
+                    for (let c = 0; c < 8; c++) {
+                        b[0][c] = 'b' + back[c];
+                        b[1][c] = 'bP';
+                        b[6][c] = 'wP';
+                        b[7][c] = 'w' + back[c];
+                    }
+                    return {
+                        board: b,
+                        turn: 'w',
+                        castling: { wK: true, wQ: true, bK: true, bQ: true },
+                        enPassant: null,
+                        lastMove: null,
+                        gameOver: false
+                    };
+                }
+
+                function cloneBoard(b) { return b.map(row => row.slice()); }
+                function inBounds(r, c) { return r >= 0 && r < 8 && c >= 0 && c < 8; }
+
+                function findKing(board, color) {
+                    for (let r = 0; r < 8; r++) {
+                        for (let c = 0; c < 8; c++) {
+                            if (board[r][c] === color + 'K') return { r, c };
+                        }
+                    }
+                    return null;
+                }
+
+                function isSquareAttacked(board, r, c, byColor) {
+                    const pawnDir = byColor === 'w' ? 1 : -1;
+                    for (const dc of [-1, 1]) {
+                        const pr = r + pawnDir, pc = c + dc;
+                        if (inBounds(pr, pc) && board[pr][pc] === byColor + 'P') return true;
+                    }
+                    const knightOffsets = [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]];
+                    for (const [dr, dc] of knightOffsets) {
+                        const nr = r + dr, nc = c + dc;
+                        if (inBounds(nr, nc) && board[nr][nc] === byColor + 'N') return true;
+                    }
+                    const kingOffsets = [[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]];
+                    for (const [dr, dc] of kingOffsets) {
+                        const nr = r + dr, nc = c + dc;
+                        if (inBounds(nr, nc) && board[nr][nc] === byColor + 'K') return true;
+                    }
+                    const ortho = [[-1,0],[1,0],[0,-1],[0,1]];
+                    for (const [dr, dc] of ortho) {
+                        let nr = r + dr, nc = c + dc;
+                        while (inBounds(nr, nc)) {
+                            const p = board[nr][nc];
+                            if (p) {
+                                if (p[0] === byColor && (p[1] === 'R' || p[1] === 'Q')) return true;
+                                break;
+                            }
+                            nr += dr; nc += dc;
+                        }
+                    }
+                    const diag = [[-1,-1],[-1,1],[1,-1],[1,1]];
+                    for (const [dr, dc] of diag) {
+                        let nr = r + dr, nc = c + dc;
+                        while (inBounds(nr, nc)) {
+                            const p = board[nr][nc];
+                            if (p) {
+                                if (p[0] === byColor && (p[1] === 'B' || p[1] === 'Q')) return true;
+                                break;
+                            }
+                            nr += dr; nc += dc;
+                        }
+                    }
+                    return false;
+                }
+
+                function isInCheck(board, color) {
+                    const k = findKing(board, color);
+                    if (!k) return false;
+                    return isSquareAttacked(board, k.r, k.c, color === 'w' ? 'b' : 'w');
+                }
+
+                function generatePseudoMoves(pos, color) {
+                    const moves = [];
+                    const b = pos.board;
+                    const enemy = color === 'w' ? 'b' : 'w';
+
+                    for (let r = 0; r < 8; r++) {
+                        for (let c = 0; c < 8; c++) {
+                            const p = b[r][c];
+                            if (!p || p[0] !== color) continue;
+                            const type = p[1];
+
+                            if (type === 'P') {
+                                const dir = color === 'w' ? -1 : 1;
+                                const startRow = color === 'w' ? 6 : 1;
+                                const promoRow = color === 'w' ? 0 : 7;
+
+                                if (inBounds(r + dir, c) && !b[r + dir][c]) {
+                                    const promo = (r + dir === promoRow) ? 'Q' : null;
+                                    moves.push({ from: { r, c }, to: { r: r + dir, c }, promo });
+                                    if (r === startRow && !b[r + dir * 2][c]) {
+                                        moves.push({ from: { r, c }, to: { r: r + dir * 2, c }, epTarget: { r: r + dir, c } });
+                                    }
+                                }
+                                for (const dc of [-1, 1]) {
+                                    const nc = c + dc, nr = r + dir;
+                                    if (!inBounds(nr, nc)) continue;
+                                    const target = b[nr][nc];
+                                    if (target && target[0] === enemy) {
+                                        const promo = (nr === promoRow) ? 'Q' : null;
+                                        moves.push({ from: { r, c }, to: { r: nr, c: nc }, promo });
+                                    } else if (pos.enPassant && pos.enPassant.r === nr && pos.enPassant.c === nc) {
+                                        moves.push({ from: { r, c }, to: { r: nr, c: nc }, isEnPassant: true });
+                                    }
+                                }
+                            } else if (type === 'N') {
+                                const jumps = [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]];
+                                for (const [dr, dc] of jumps) {
+                                    const nr = r + dr, nc = c + dc;
+                                    if (inBounds(nr, nc) && (!b[nr][nc] || b[nr][nc][0] === enemy)) {
+                                        moves.push({ from: { r, c }, to: { r: nr, c: nc } });
+                                    }
+                                }
+                            } else if (type === 'B' || type === 'R' || type === 'Q') {
+                                const dirs = [];
+                                if (type === 'B' || type === 'Q') dirs.push([-1,-1],[-1,1],[1,-1],[1,1]);
+                                if (type === 'R' || type === 'Q') dirs.push([-1,0],[1,0],[0,-1],[0,1]);
+                                for (const [dr, dc] of dirs) {
+                                    let nr = r + dr, nc = c + dc;
+                                    while (inBounds(nr, nc)) {
+                                        const target = b[nr][nc];
+                                        if (!target) {
+                                            moves.push({ from: { r, c }, to: { r: nr, c: nc } });
+                                        } else {
+                                            if (target[0] === enemy) moves.push({ from: { r, c }, to: { r: nr, c: nc } });
+                                            break;
+                                        }
+                                        nr += dr; nc += dc;
+                                    }
+                                }
+                            } else if (type === 'K') {
+                                const steps = [[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]];
+                                for (const [dr, dc] of steps) {
+                                    const nr = r + dr, nc = c + dc;
+                                    if (inBounds(nr, nc) && (!b[nr][nc] || b[nr][nc][0] === enemy)) {
+                                        moves.push({ from: { r, c }, to: { r: nr, c: nc } });
+                                    }
+                                }
+                                const baseRow = color === 'w' ? 7 : 0;
+                                if (r === baseRow && c === 4 && !isInCheck(b, color)) {
+                                    const cast = pos.castling || {};
+                                    if (cast[color + 'K'] && !b[baseRow][5] && !b[baseRow][6] &&
+                                        !isSquareAttacked(b, baseRow, 5, enemy) && !isSquareAttacked(b, baseRow, 6, enemy) &&
+                                        b[baseRow][7] === color + 'R') {
+                                        moves.push({ from: { r, c }, to: { r: baseRow, c: 6 }, castle: 'K' });
+                                    }
+                                    if (cast[color + 'Q'] && !b[baseRow][3] && !b[baseRow][2] && !b[baseRow][1] &&
+                                        !isSquareAttacked(b, baseRow, 3, enemy) && !isSquareAttacked(b, baseRow, 2, enemy) &&
+                                        b[baseRow][0] === color + 'R') {
+                                        moves.push({ from: { r, c }, to: { r: baseRow, c: 2 }, castle: 'Q' });
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    return moves;
+                }
+
+                function applyMoveToPos(pos, mv) {
+                    const nb = cloneBoard(pos.board);
+                    const piece = nb[mv.from.r][mv.from.c];
+                    const color = piece[0];
+                    const nextCast = Object.assign({ wK: false, wQ: false, bK: false, bQ: false }, pos.castling || {});
+
+                    nb[mv.from.r][mv.from.c] = null;
+
+                    if (mv.isEnPassant) {
+                        const capRow = color === 'w' ? mv.to.r + 1 : mv.to.r - 1;
+                        nb[capRow][mv.to.c] = null;
+                    }
+                    if (mv.castle) {
+                        const row = color === 'w' ? 7 : 0;
+                        if (mv.castle === 'K') { nb[row][5] = color + 'R'; nb[row][7] = null; }
+                        else if (mv.castle === 'Q') { nb[row][3] = color + 'R'; nb[row][0] = null; }
+                    }
+                    nb[mv.to.r][mv.to.c] = mv.promo ? (color + mv.promo) : piece;
+
+                    if (piece === 'wK') { nextCast.wK = false; nextCast.wQ = false; }
+                    if (piece === 'bK') { nextCast.bK = false; nextCast.bQ = false; }
+                    if ((mv.from.r === 7 && mv.from.c === 7) || (mv.to.r === 7 && mv.to.c === 7)) nextCast.wK = false;
+                    if ((mv.from.r === 7 && mv.from.c === 0) || (mv.to.r === 7 && mv.to.c === 0)) nextCast.wQ = false;
+                    if ((mv.from.r === 0 && mv.from.c === 7) || (mv.to.r === 0 && mv.to.c === 7)) nextCast.bK = false;
+                    if ((mv.from.r === 0 && mv.from.c === 0) || (mv.to.r === 0 && mv.to.c === 0)) nextCast.bQ = false;
+
+                    return {
+                        board: nb,
+                        turn: color === 'w' ? 'b' : 'w',
+                        castling: nextCast,
+                        enPassant: mv.epTarget || null,
+                        lastMove: { from: mv.from, to: mv.to }
+                    };
+                }
+
+                function getLegalMoves(pos, color) {
+                    return generatePseudoMoves(pos, color).filter(mv => !isInCheck(applyMoveToPos(pos, mv).board, color));
+                }
+
+                function evaluateBoard(board) {
+                    let score = 0;
+                    for (let r = 0; r < 8; r++) {
+                        for (let c = 0; c < 8; c++) {
+                            const p = board[r][c];
+                            if (!p) continue;
+                            const val = PIECE_VAL[p[1]] || 0;
+                            score += p[0] === 'b' ? val : -val;
+                        }
+                    }
+                    return score;
+                }
+
+                function chooseAiMove() {
+                    const level = parseInt(document.getElementById('ajNivelIa').value || '2', 10);
+                    const currentPos = { board: state.board, turn: state.turn, castling: state.castling, enPassant: state.enPassant };
+                    const legal = getLegalMoves(currentPos, 'b');
+                    if (!legal.length) return null;
+                    if (level === 1) return legal[Math.floor(Math.random() * legal.length)];
+
+                    let bestMove = legal[0];
+                    let bestVal = -Infinity;
+
+                    for (const mv of legal) {
+                        const nextPos = applyMoveToPos(currentPos, mv);
+                        let val = evaluateBoard(nextPos.board);
+                        if (level >= 3) {
+                            const replies = getLegalMoves(nextPos, 'w');
+                            if (replies.length) {
+                                let minReply = Infinity;
+                                for (const rmv of replies.slice(0, 14)) {
+                                    const rScore = evaluateBoard(applyMoveToPos(nextPos, rmv).board);
+                                    if (rScore < minReply) minReply = rScore;
+                                }
+                                val = minReply;
+                            }
+                        }
+                        val += (Math.random() - 0.5) * 14;
+                        if (val > bestVal) { bestVal = val; bestMove = mv; }
+                    }
+                    return bestMove;
+                }
+
+                function syncPlayerProfileToCloud() {
+                    const jug = getJugadorSesion();
+                    document.getElementById('ajJugadorLabel').textContent = `${jug.nombre} (DNI ${jug.dni})`;
+                    const existing = state.ranking && state.ranking[jug.id];
+                    const elo = existing && typeof existing.elo === 'number' ? existing.elo : ELO_INICIAL;
+                    document.getElementById('ajEloBadge').textContent = `Elo ${elo}`;
+
+                    if (!existing) {
+                        db.ref(`${AJ_ROOT_PATH}/ranking/${jug.id}`).set({
+                            nombre: jug.nombre, dni: jug.dni, elo: ELO_INICIAL,
+                            partidas: 0, victorias: 0, derrotas: 0, tablas: 0
+                        });
+                    } else if (existing.nombre !== jug.nombre) {
+                        db.ref(`${AJ_ROOT_PATH}/ranking/${jug.id}/nombre`).set(jug.nombre);
+                    }
+                }
+
+                function renderRanking() {
+                    const cont = document.getElementById('ajRankingLista');
+                    if (!cont) return;
+                    const entries = Object.entries(state.ranking || {})
+                        .map(([id, data]) => ({ id, ...(data || {}) }))
+                        .sort((a, b) => (b.elo || ELO_INICIAL) - (a.elo || ELO_INICIAL));
+
+                    if (!entries.length) {
+                        cont.innerHTML = '<div style="font-size:0.8rem; color:var(--text-muted);">Aún no hay jugadores en el ranking.</div>';
+                        return;
+                    }
+                    cont.innerHTML = entries.map((p, idx) => `
+                        <div class="aj-rank-item">
+                            <span><strong>#${idx + 1}</strong> ${p.nombre || 'Jugador'}</span>
+                            <strong style="color:#00b894;">${p.elo || ELO_INICIAL} Elo</strong>
+                        </div>
+                    `).join('');
+                }
+
+                function calcEloDelta(eloA, eloB, scoreA) {
+                    const expectedA = 1 / (1 + Math.pow(10, (eloB - eloA) / 400));
+                    return Math.round(K_FACTOR * (scoreA - expectedA));
+                }
+
+                function applyMatchElo(roomId, whitePlayer, blackPlayer, winner) {
+                    if (!roomId || !whitePlayer || !blackPlayer || state.eloAppliedForRoom === roomId) return;
+                    state.eloAppliedForRoom = roomId;
+
+                    const scoreW = winner === 'w' ? 1 : (winner === 'd' ? 0.5 : 0);
+                    const scoreB = 1 - scoreW;
+                    const wCurrent = (state.ranking && state.ranking[whitePlayer.id] && state.ranking[whitePlayer.id].elo) || ELO_INICIAL;
+                    const bCurrent = (state.ranking && state.ranking[blackPlayer.id] && state.ranking[blackPlayer.id].elo) || ELO_INICIAL;
+
+                    const deltaW = calcEloDelta(wCurrent, bCurrent, scoreW);
+                    const deltaB = calcEloDelta(bCurrent, wCurrent, scoreB);
+
+                    const wStats = (state.ranking && state.ranking[whitePlayer.id]) || { partidas: 0, victorias: 0, derrotas: 0, tablas: 0 };
+                    const bStats = (state.ranking && state.ranking[blackPlayer.id]) || { partidas: 0, victorias: 0, derrotas: 0, tablas: 0 };
+
+                    db.ref(`${AJ_ROOT_PATH}/ranking/${whitePlayer.id}`).update({
+                        nombre: whitePlayer.nombre,
+                        elo: wCurrent + deltaW,
+                        partidas: (wStats.partidas || 0) + 1,
+                        victorias: (wStats.victorias || 0) + (scoreW === 1 ? 1 : 0),
+                        derrotas: (wStats.derrotas || 0) + (scoreW === 0 ? 1 : 0),
+                        tablas: (wStats.tablas || 0) + (scoreW === 0.5 ? 1 : 0)
+                    });
+
+                    db.ref(`${AJ_ROOT_PATH}/ranking/${blackPlayer.id}`).update({
+                        nombre: blackPlayer.nombre,
+                        elo: bCurrent + deltaB,
+                        partidas: (bStats.partidas || 0) + 1,
+                        victorias: (bStats.victorias || 0) + (scoreB === 1 ? 1 : 0),
+                        derrotas: (bStats.derrotas || 0) + (scoreB === 0 ? 1 : 0),
+                        tablas: (bStats.tablas || 0) + (scoreB === 0.5 ? 1 : 0)
+                    });
+
+                    db.ref(`${AJ_ROOT_PATH}/partidas/${roomId}`).set({
+                        blancas: whitePlayer, negras: blackPlayer, resultado: winner,
+                        deltaBlancas: deltaW, deltaNegras: deltaB, fecha: new Date().toISOString()
+                    });
+                }
+
+                function checkGameStatus() {
+                    const legal = getLegalMoves({ board: state.board, turn: state.turn, castling: state.castling, enPassant: state.enPassant }, state.turn);
+                    const inCheck = isInCheck(state.board, state.turn);
+                    if (!legal.length) {
+                        state.gameOver = true;
+                        if (inCheck) {
+                            const winner = state.turn === 'w' ? 'b' : 'w';
+                            return { over: true, winner, text: `Jaque mate. Ganan ${winner === 'w' ? 'Blancas' : 'Negras'}.` };
+                        }
+                        return { over: true, winner: 'd', text: 'Tablas por ahogado.' };
+                    }
+                    const turnoTxt = state.turn === 'w' ? 'Blancas' : 'Negras';
+                    return { over: false, winner: null, text: `Turno: ${turnoTxt}${inCheck ? ' (¡Jaque!)' : ''}` };
+                }
+
+                function renderBoard() {
+                    const boardEl = document.getElementById('ajBoard');
+                    const statusEl = document.getElementById('ajStatus');
+                    if (!boardEl || !statusEl || !state.board) return;
+
+                    boardEl.innerHTML = '';
+                    const flip = state.modo === 'online' && state.myColor === 'b';
+
+                    for (let vr = 0; vr < 8; vr++) {
+                        for (let vc = 0; vc < 8; vc++) {
+                            const r = flip ? 7 - vr : vr;
+                            const c = flip ? 7 - vc : vc;
+                            const sq = document.createElement('div');
+                            sq.className = `aj-sq ${(r + c) % 2 === 0 ? 'light' : 'dark'}`;
+
+                            if (state.selected && state.selected.r === r && state.selected.c === c) sq.classList.add('sel');
+                            if (state.lastMove && ((state.lastMove.from.r === r && state.lastMove.from.c === c) || (state.lastMove.to.r === r && state.lastMove.to.c === c))) {
+                                sq.classList.add('last');
+                            }
+                            if (state.legalMoves.some(m => m.to.r === r && m.to.c === c)) sq.classList.add('hint');
+
+                            const p = state.board[r][c];
+                            if (p) sq.textContent = PIECE_UNICODE[p] || '';
+                            sq.onclick = () => handleSquareClick(r, c);
+                            boardEl.appendChild(sq);
+                        }
+                    }
+
+                    const st = checkGameStatus();
+                    statusEl.textContent = st.text;
+
+                    if (state.modo === 'online' && st.over && state.roomCode && state.roomData && state.roomData.blancas && state.roomData.negras) {
+                        db.ref(`${AJ_ROOT_PATH}/salas/${state.roomCode}`).update({ estado: 'finalizada', resultado: st.winner });
+                        applyMatchElo(state.roomCode, state.roomData.blancas, state.roomData.negras, st.winner);
+                    }
+                }
+
+                function executeMove(mv) {
+                    const nextPos = applyMoveToPos({ board: state.board, turn: state.turn, castling: state.castling, enPassant: state.enPassant }, mv);
+                    state.board = nextPos.board;
+                    state.turn = nextPos.turn;
+                    state.castling = nextPos.castling;
+                    state.enPassant = nextPos.enPassant;
+                    state.lastMove = nextPos.lastMove;
+                    state.selected = null;
+                    state.legalMoves = [];
+
+                    if (state.modo === 'online' && state.roomCode) {
+                        const st = checkGameStatus();
+                        db.ref(`${AJ_ROOT_PATH}/salas/${state.roomCode}`).update({
+                            board: state.board, turno: state.turn, castling: state.castling,
+                            enPassant: state.enPassant, lastMove: state.lastMove,
+                            estado: st.over ? 'finalizada' : 'jugando', resultado: st.winner || null
+                        });
+                    }
+
+                    renderBoard();
+
+                    if (state.modo === 'ia' && !state.gameOver && state.turn === 'b') {
+                        setTimeout(() => {
+                            const aiMv = chooseAiMove();
+                            if (aiMv) executeMove(aiMv);
+                        }, 220);
+                    }
+                }
+
+                function handleSquareClick(r, c) {
+                    if (state.gameOver) return;
+                    if (state.modo === 'ia' && state.turn !== 'w') return;
+                    if (state.modo === 'online') {
+                        if (!state.roomData || state.roomData.estado !== 'jugando' || state.turn !== state.myColor) return;
+                    }
+
+                    const chosenMove = state.legalMoves.find(m => m.to.r === r && m.to.c === c);
+                    if (chosenMove) { executeMove(chosenMove); return; }
+
+                    const p = state.board[r][c];
+                    const allowedColor = state.modo === 'online' ? state.myColor : 'w';
+                    if (p && p[0] === allowedColor) {
+                        state.selected = { r, c };
+                        const allLegal = getLegalMoves({ board: state.board, turn: state.turn, castling: state.castling, enPassant: state.enPassant }, allowedColor);
+                        state.legalMoves = allLegal.filter(m => m.from.r === r && m.from.c === c);
+                    } else {
+                        state.selected = null;
+                        state.legalMoves = [];
+                    }
+                    renderBoard();
+                }
+
+                function loadInitialState() {
+                    const init = initialPosition();
+                    state.board = init.board; state.turn = init.turn; state.castling = init.castling;
+                    state.enPassant = init.enPassant; state.lastMove = init.lastMove;
+                    state.selected = null; state.legalMoves = []; state.gameOver = false; state.eloAppliedForRoom = null;
+                }
+
+                function detachRoomListener() {
+                    if (state.roomRef) { state.roomRef.off(); state.roomRef = null; }
+                }
+
+                function attachRoomListener(code) {
+                    detachRoomListener();
+                    state.roomCode = code;
+                    state.roomRef = db.ref(`${AJ_ROOT_PATH}/salas/${code}`);
+                    state.roomRef.on('value', (snap) => {
+                        const room = snap.val();
+                        if (!room) return;
+                        state.roomData = room;
+                        const jug = getJugadorSesion();
+                        if (room.blancas && room.blancas.id === jug.id) state.myColor = 'w';
+                        else if (room.negras && room.negras.id === jug.id) state.myColor = 'b';
+
+                        if (room.board) state.board = room.board;
+                        if (room.turno) state.turn = room.turno;
+                        if (room.castling) state.castling = room.castling;
+                        state.enPassant = room.enPassant || null;
+                        state.lastMove = room.lastMove || null;
+                        state.gameOver = room.estado === 'finalizada';
+
+                        const wName = room.blancas ? room.blancas.nombre : 'Esperando...';
+                        const bName = room.negras ? room.negras.nombre : 'Esperando rival...';
+                        document.getElementById('ajSalaInfo').textContent = `Sala ${code} • ♔ ${wName} vs ♚ ${bName} (${room.estado || 'esperando'})`;
+
+                        if (state.gameOver && room.resultado && room.blancas && room.negras) {
+                            applyMatchElo(code, room.blancas, room.negras, room.resultado);
+                        }
+                        renderBoard();
+                    });
+                }
+
+                db.ref(`${AJ_ROOT_PATH}/ranking`).on('value', (snap) => {
+                    state.ranking = snap.val() || {};
+                    renderRanking();
+                    syncPlayerProfileToCloud();
+                });
+
+                loadInitialState();
+                renderBoard();
+
+                window.AjedrezPuesto2 = {
+                    onOpen: () => { syncPlayerProfileToCloud(); renderRanking(); renderBoard(); },
+                    setModo: (m) => {
+                        state.modo = m;
+                        document.getElementById('ajBtnModoIa').className = m === 'ia' ? 'aj-btn ok' : 'aj-btn sec';
+                        document.getElementById('ajBtnModoOnline').className = m === 'online' ? 'aj-btn ok' : 'aj-btn sec';
+                        document.getElementById('ajPanelIa').style.display = m === 'ia' ? 'block' : 'none';
+                        document.getElementById('ajPanelOnline').style.display = m === 'online' ? 'block' : 'none';
+                        if (m === 'ia') { detachRoomListener(); state.roomCode = null; state.roomData = null; loadInitialState(); }
+                        renderBoard();
+                    },
+                    nuevaPartidaIa: () => { state.modo = 'ia'; loadInitialState(); renderBoard(); },
+                    reiniciarTablero: () => {
+                        if (state.modo === 'online' && state.roomCode) {
+                            const init = initialPosition();
+                            state.eloAppliedForRoom = null;
+                            db.ref(`${AJ_ROOT_PATH}/salas/${state.roomCode}`).update({
+                                board: init.board, turno: 'w', castling: init.castling,
+                                enPassant: null, lastMove: null, estado: 'jugando', resultado: null
+                            });
+                        } else { loadInitialState(); renderBoard(); }
+                    },
+                    rendirse: () => {
+                        if (state.gameOver) return;
+                        if (state.modo === 'online' && state.roomCode && state.roomData) {
+                            const winner = state.myColor === 'w' ? 'b' : 'w';
+                            state.gameOver = true;
+                            db.ref(`${AJ_ROOT_PATH}/salas/${state.roomCode}`).update({ estado: 'finalizada', resultado: winner });
+                            if (state.roomData.blancas && state.roomData.negras) {
+                                applyMatchElo(state.roomCode, state.roomData.blancas, state.roomData.negras, winner);
+                            }
+                            renderBoard();
+                        } else {
+                            state.gameOver = true;
+                            document.getElementById('ajStatus').textContent = 'Te rendiste. Ganan Negras (IA).';
+                        }
+                    },
+                    crearSala: () => {
+                        syncPlayerProfileToCloud();
+                        const jug = getJugadorSesion();
+                        const elo = (state.ranking[jug.id] && state.ranking[jug.id].elo) || ELO_INICIAL;
+                        const code = 'AJ-' + Math.floor(1000 + Math.random() * 9000);
+                        const init = initialPosition();
+                        state.myColor = 'w';
+                        state.eloAppliedForRoom = null;
+                        document.getElementById('ajCodigoSalaInput').value = code;
+                        db.ref(`${AJ_ROOT_PATH}/salas/${code}`).set({
+                            codigo: code, estado: 'esperando', board: init.board, turno: 'w',
+                            castling: init.castling, enPassant: null, lastMove: null, resultado: null,
+                            blancas: { id: jug.id, nombre: jug.nombre, elo }
+                        });
+                        attachRoomListener(code);
+                    },
+                    unirseSala: () => {
+                        const raw = (document.getElementById('ajCodigoSalaInput').value || '').trim().toUpperCase();
+                        if (!raw) return;
+                        syncPlayerProfileToCloud();
+                        const jug = getJugadorSesion();
+                        const elo = (state.ranking[jug.id] && state.ranking[jug.id].elo) || ELO_INICIAL;
+                        const roomRef = db.ref(`${AJ_ROOT_PATH}/salas/${raw}`);
+                        roomRef.once('value', (snap) => {
+                            const room = snap.val();
+                            if (!room) { document.getElementById('ajSalaInfo').textContent = `No existe la sala ${raw}.`; return; }
+                            if (room.blancas && room.blancas.id === jug.id) { state.myColor = 'w'; }
+                            else {
+                                state.myColor = 'b';
+                                roomRef.update({ negras: { id: jug.id, nombre: jug.nombre, elo }, estado: room.estado === 'finalizada' ? 'finalizada' : 'jugando' });
+                            }
+                            attachRoomListener(raw);
+                        });
+                    }
+                };
+            } catch (e) {}
+        })();
+
         </script>
 </body>
 </html>
+
