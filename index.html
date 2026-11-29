@@ -568,8 +568,8 @@
         }
     
         /* =========================================================
-           EFECTOS VISUALES ESTACIONALES EQUILIBRADOS (DÍA / NOCHE)
-           No bloquean clics ni interfieren con formularios o cámara
+           EFECTOS VISUALES ESTACIONALES: PUEBLO INFERIOR Y CIELO DÍA/NOCHE
+           No bloquean clics ni interfieren con la interfaz o herramientas
            ========================================================= */
         #seasonal-decor-layer {
             position: fixed;
@@ -584,37 +584,198 @@
             display: block;
         }
 
-        .seasonal-corner-static {
+        /* Franja de cielo superior (nubes de día o elementos celestes nocturnos) */
+        .seasonal-sky-band {
+            position: fixed;
+            top: 54px;
+            left: 0;
+            right: 0;
+            height: 110px;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 1501;
+        }
+
+        .seasonal-cloud {
+            position: fixed;
+            top: 62px;
+            pointer-events: none;
+            user-select: none;
+            opacity: 0.42;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.06));
+            animation-name: seasonalCloudDrift;
+            animation-timing-function: linear;
+            animation-iteration-count: infinite;
+        }
+
+        @keyframes seasonalCloudDrift {
+            0% {
+                transform: translateX(-140px);
+            }
+            100% {
+                transform: translateX(calc(100vw + 160px));
+            }
+        }
+
+        /* Objetos celestes nocturnos (solo en pantalla oscura) */
+        .seasonal-night-sky-actor {
             position: fixed;
             pointer-events: none;
             user-select: none;
-            opacity: 0.72;
+            will-change: transform, opacity;
+        }
+
+        @keyframes seasonalShootingStar {
+            0% {
+                transform: translate3d(0, 0, 0) rotate(-28deg);
+                opacity: 0;
+            }
+            12% {
+                opacity: 0.85;
+            }
+            75% {
+                opacity: 0.7;
+            }
+            100% {
+                transform: translate3d(-240px, 115px, 0) rotate(-28deg);
+                opacity: 0;
+            }
+        }
+
+        .seasonal-shooting-star {
+            top: 68px;
+            right: 12%;
+            font-size: 16px;
+            opacity: 0;
+            animation: seasonalShootingStar 2.6s ease-out infinite;
+        }
+
+        @keyframes seasonalSantaFly {
+            0% {
+                transform: translate3d(-120px, 14px, 0) scaleX(1);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.82;
+            }
+            88% {
+                opacity: 0.82;
+            }
+            100% {
+                transform: translate3d(calc(100vw + 120px), -10px, 0) scaleX(1);
+                opacity: 0;
+            }
+        }
+
+        /* Ciclo total de 3s para Santa Claus en Navidad (modo oscuro) */
+        .seasonal-santa-3s {
+            top: 66px;
+            left: 0;
+            font-size: 20px;
+            opacity: 0;
+            animation: seasonalSantaFly 3s linear infinite;
+        }
+
+        @keyframes seasonalSpookyGlide {
+            0% {
+                transform: translate3d(-90px, 0px, 0);
+                opacity: 0;
+            }
+            15% {
+                opacity: 0.75;
+            }
+            50% {
+                transform: translate3d(50vw, -12px, 0);
+                opacity: 0.78;
+            }
+            85% {
+                opacity: 0.72;
+            }
+            100% {
+                transform: translate3d(calc(100vw + 90px), 6px, 0);
+                opacity: 0;
+            }
+        }
+
+        .seasonal-spooky-actor {
+            animation-name: seasonalSpookyGlide;
+            animation-timing-function: ease-in-out;
+            animation-iteration-count: infinite;
+        }
+
+        /* Contador para inicio de año en Fin de Año (modo oscuro) */
+        #seasonal-ny-countdown {
+            position: fixed;
+            top: 64px;
+            right: 12px;
+            pointer-events: none;
+            user-select: none;
+            z-index: 1503;
+            background: rgba(18, 22, 38, 0.72);
+            border: 1px solid rgba(250, 204, 21, 0.45);
+            color: #fde047;
+            padding: 6px 10px;
+            border-radius: 10px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            line-height: 1.25;
+            text-align: right;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+            backdrop-filter: blur(2px);
+        }
+
+        /* Fuegos artificiales periódicos en Inicio de Año (modo oscuro) */
+        @keyframes seasonalFireworkBurst {
+            0% {
+                transform: scale(0.25);
+                opacity: 0;
+            }
+            20% {
+                transform: scale(1.05);
+                opacity: 0.85;
+            }
+            75% {
+                transform: scale(1.35);
+                opacity: 0.45;
+            }
+            100% {
+                transform: scale(1.55);
+                opacity: 0;
+            }
+        }
+
+        .seasonal-firework {
+            position: fixed;
+            pointer-events: none;
+            user-select: none;
+            font-size: 22px;
+            opacity: 0;
+            animation: seasonalFireworkBurst 2.4s ease-out infinite;
+        }
+
+        /* Pueblo en la parte inferior (por encima de la barra inferior de 60px, sin bloquear toques) */
+        .seasonal-village-wrap {
+            position: fixed;
+            left: 0;
+            right: 0;
+            bottom: 60px;
+            height: 64px;
+            pointer-events: none;
+            user-select: none;
+            z-index: 1502;
+            opacity: 0.58;
             transition: opacity 0.3s ease, filter 0.3s ease;
         }
 
-        [data-theme="dark"] .seasonal-corner-static {
-            opacity: 0.52;
-            filter: saturate(0.85) brightness(0.92);
+        [data-theme="dark"] .seasonal-village-wrap {
+            opacity: 0.68;
+            filter: brightness(0.92);
         }
 
-        .seasonal-corner-tl {
-            top: 56px;
-            left: 8px;
-        }
-
-        .seasonal-corner-tr {
-            top: 56px;
-            right: 8px;
-        }
-
-        .seasonal-corner-bl {
-            bottom: 64px;
-            left: 10px;
-        }
-
-        .seasonal-corner-br {
-            bottom: 64px;
-            right: 10px;
+        .seasonal-village-svg {
+            width: 100%;
+            height: 100%;
+            display: block;
         }
 
         .seasonal-floating-item {
@@ -634,19 +795,19 @@
                 opacity: 0;
             }
             12% {
-                opacity: var(--item-opacity-day, 0.32);
+                opacity: var(--item-opacity-day, 0.28);
             }
             88% {
-                opacity: var(--item-opacity-day, 0.32);
+                opacity: var(--item-opacity-day, 0.28);
             }
             100% {
-                transform: translate3d(var(--drift-x, 18px), calc(100vh - 60px), 0) rotate(var(--rot-deg, 140deg));
+                transform: translate3d(var(--drift-x, 18px), calc(100vh - 122px), 0) rotate(var(--rot-deg, 140deg));
                 opacity: 0;
             }
         }
 
         [data-theme="dark"] .seasonal-floating-item {
-            opacity: var(--item-opacity-night, 0.22);
+            animation-name: seasonalFloatFallDark;
         }
 
         @keyframes seasonalFloatFallDark {
@@ -661,13 +822,9 @@
                 opacity: var(--item-opacity-night, 0.22);
             }
             100% {
-                transform: translate3d(var(--drift-x, 18px), calc(100vh - 60px), 0) rotate(var(--rot-deg, 140deg));
+                transform: translate3d(var(--drift-x, 18px), calc(100vh - 122px), 0) rotate(var(--rot-deg, 140deg));
                 opacity: 0;
             }
-        }
-
-        [data-theme="dark"] .seasonal-floating-item {
-            animation-name: seasonalFloatFallDark;
         }
 
         @keyframes seasonalGentleSway {
@@ -684,7 +841,7 @@
             animation: seasonalGentleSway 4.5s ease-in-out infinite;
         }
 
-        /* Pequeña insignia discreta debajo del título o esquina sin tapar controles */
+        /* Insignia discreta en cabecera sin tapar controles */
         #seasonal-subtle-tag {
             display: none;
             font-size: 0.68rem;
@@ -703,7 +860,7 @@
             background: rgba(255, 255, 255, 0.09);
         }
 
-    </style>
+        </style>
 </head>
 <body data-theme="light">
 
@@ -3115,11 +3272,16 @@
         }
     
         // =========================================================
-        // MOTOR DE EFECTOS VISUALES ESTACIONALES (NO INVASIVO)
+        // MOTOR DE EFECTOS VISUALES ESTACIONALES (PUEBLO + CIELO DÍA/NOCHE)
         // =========================================================
         (function iniciarEventosEstacionales() {
+            let countdownIntervalId = null;
+
+            function esModoOscuro() {
+                return document.body && document.body.getAttribute("data-theme") === "dark";
+            }
+
             function obtenerCarnavalesRango(year) {
-                // Cálculo gregoriano de Domingo de Pascua para obtener Lunes/Martes de Carnaval
                 const a = year % 19;
                 const b = Math.floor(year / 100);
                 const c = year % 100;
@@ -3132,13 +3294,12 @@
                 const k = c % 4;
                 const l = (32 + 2 * e + 2 * i - h - k) % 7;
                 const m = Math.floor((a + 11 * h + 22 * l) / 451);
-                const mesPascua = Math.floor((h + l - 7 * m + 114) / 31) - 1; // 0-indexed
+                const mesPascua = Math.floor((h + l - 7 * m + 114) / 31) - 1;
                 const diaPascua = ((h + l - 7 * m + 114) % 31) + 1;
 
                 const pascua = new Date(year, mesPascua, diaPascua);
-                // Martes de Carnaval es 47 días antes de Pascua
                 const martesCarnaval = new Date(pascua.getFullYear(), pascua.getMonth(), pascua.getDate() - 47);
-                const inicio = new Date(martesCarnaval.getFullYear(), martesCarnaval.getMonth(), martesCarnaval.getDate() - 4); // incluye 3 días antes del lunes/martes de feriado
+                const inicio = new Date(martesCarnaval.getFullYear(), martesCarnaval.getMonth(), martesCarnaval.getDate() - 4);
                 const fin = new Date(martesCarnaval.getFullYear(), martesCarnaval.getMonth(), martesCarnaval.getDate() + 3);
                 inicio.setHours(0, 0, 0, 0);
                 fin.setHours(23, 59, 59, 999);
@@ -3148,19 +3309,11 @@
             function detectarEventoActivo(fechaBase) {
                 const f = fechaBase ? new Date(fechaBase) : new Date();
                 const year = f.getFullYear();
-                const mes = f.getMonth() + 1; // 1..12
+                const mes = f.getMonth() + 1;
                 const dia = f.getDate();
-
                 const hoy = new Date(year, mes - 1, dia, 12, 0, 0);
 
-                // 1. Navidad: 27 de noviembre al 26 de diciembre
-                const navInicio = new Date(year, 10, 27, 0, 0, 0); // Nov 27
-                const navFin = new Date(year, 11, 26, 23, 59, 59); // Dec 26
-                if (hoy >= navInicio && hoy <= navFin) {
-                    return "navidad";
-                }
-
-                // 2. Fin de año: comienza el 26 de diciembre y termina el 1 de enero
+                // Fin de año: 26 de diciembre al 1 de enero
                 const finAnoDicInicio = new Date(year, 11, 26, 0, 0, 0);
                 const finAnoDicFin = new Date(year, 11, 31, 23, 59, 59);
                 const finAnoEneInicio = new Date(year, 0, 1, 0, 0, 0);
@@ -3169,28 +3322,35 @@
                     return "fin_de_ano";
                 }
 
-                // 3. Inicio de año: comienza el 1 de enero y termina el 5 de enero
+                // Navidad: 27 de noviembre al 26 de diciembre
+                const navInicio = new Date(year, 10, 27, 0, 0, 0);
+                const navFin = new Date(year, 11, 26, 23, 59, 59);
+                if (hoy >= navInicio && hoy <= navFin) {
+                    return "navidad";
+                }
+
+                // Inicio de año: 1 de enero al 5 de enero
                 const iniAnoInicio = new Date(year, 0, 1, 0, 0, 0);
                 const iniAnoFin = new Date(year, 0, 5, 23, 59, 59);
                 if (hoy >= iniAnoInicio && hoy <= iniAnoFin) {
                     return "inicio_de_ano";
                 }
 
-                // 4. Halloween: 3 días antes y 3 días después del 31 de octubre (28 oct al 3 nov)
+                // Halloween: 3 días antes y 3 días después del 31 de octubre (28 oct al 3 nov)
                 const halInicio = new Date(year, 9, 28, 0, 0, 0);
                 const halFin = new Date(year, 10, 3, 23, 59, 59);
                 if (hoy >= halInicio && hoy <= halFin) {
                     return "halloween";
                 }
 
-                // 5. Día de la Escarapela: 3 días antes y 3 días después del 18 de mayo (15 may al 21 may)
+                // Día de la Escarapela: 3 días antes y 3 días después del 18 de mayo (15 may al 21 may)
                 const escInicio = new Date(year, 4, 15, 0, 0, 0);
                 const escFin = new Date(year, 4, 21, 23, 59, 59);
                 if (hoy >= escInicio && hoy <= escFin) {
                     return "escarapela";
                 }
 
-                // 6. Carnavales: 3 días antes y 3 días después
+                // Carnavales: 3 días antes y 3 días después
                 const carPrev = obtenerCarnavalesRango(year - 1);
                 const carCurr = obtenerCarnavalesRango(year);
                 const carNext = obtenerCarnavalesRango(year + 1);
@@ -3203,93 +3363,160 @@
                 return null;
             }
 
-            function construirSvgEstatico(evento) {
+            // Nubes suaves exclusivas para pantalla de día
+            function construirNubesDeDia() {
+                const nubes = [
+                    { top: "60px", size: "30px", dur: "26s", delay: "-4s", op: "0.34" },
+                    { top: "88px", size: "24px", dur: "34s", delay: "-15s", op: "0.26" },
+                    { top: "70px", size: "28px", dur: "30s", delay: "-22s", op: "0.30" }
+                ];
+                return nubes.map((n, idx) =>
+                    `<span class="seasonal-cloud" style="top:${n.top};left:${idx * 28}%;font-size:${n.size};opacity:${n.op};animation-duration:${n.dur};animation-delay:${n.delay};">☁️</span>`
+                ).join("");
+            }
+
+            // Efectos del cielo para pantalla oscura según el evento
+            function construirCieloDeNoche(evento) {
                 if (evento === "navidad") {
                     return `
-                        <svg class="seasonal-corner-static seasonal-corner-tl seasonal-sway" width="76" height="76" viewBox="0 0 80 80" fill="none">
-                            <path d="M8 8 C28 18, 48 16, 72 10" stroke="#2ecc71" stroke-width="4" stroke-linecap="round"/>
-                            <circle cx="24" cy="15" r="4.5" fill="#e74c3c"/>
-                            <circle cx="46" cy="16" r="4.5" fill="#f1c40f"/>
-                            <circle cx="64" cy="12" r="4.5" fill="#3498db"/>
-                            <path d="M16 14 L22 24 L12 22 Z" fill="#27ae60"/>
-                        </svg>
-                        <svg class="seasonal-corner-static seasonal-corner-br" width="64" height="64" viewBox="0 0 64 64" fill="none">
-                            <polygon points="32,8 14,38 50,38" fill="#27ae60" opacity="0.85"/>
-                            <polygon points="32,20 11,52 53,52" fill="#2ecc71" opacity="0.85"/>
-                            <rect x="28" y="52" width="8" height="7" rx="1.5" fill="#8d5b4c"/>
-                            <circle cx="32" cy="7" r="3.5" fill="#f1c40f"/>
-                        </svg>
-                    `;
-                }
-
-                if (evento === "fin_de_ano") {
-                    return `
-                        <svg class="seasonal-corner-static seasonal-corner-tr seasonal-sway" width="70" height="70" viewBox="0 0 70 70" fill="none">
-                            <circle cx="48" cy="22" r="5" stroke="#f1c40f" stroke-width="2.5"/>
-                            <line x1="48" y1="7" x2="48" y2="13" stroke="#f1c40f" stroke-width="2.5" stroke-linecap="round"/>
-                            <line x1="48" y1="31" x2="48" y2="37" stroke="#f1c40f" stroke-width="2.5" stroke-linecap="round"/>
-                            <line x1="33" y1="22" x2="39" y2="22" stroke="#f1c40f" stroke-width="2.5" stroke-linecap="round"/>
-                            <line x1="57" y1="22" x2="63" y2="22" stroke="#f1c40f" stroke-width="2.5" stroke-linecap="round"/>
-                            <path d="M14 54 L26 30 L38 42 Z" fill="#e67e22" opacity="0.85"/>
-                        </svg>
-                    `;
-                }
-
-                if (evento === "inicio_de_ano") {
-                    return `
-                        <svg class="seasonal-corner-static seasonal-corner-tl" width="72" height="72" viewBox="0 0 72 72" fill="none">
-                            <circle cx="24" cy="24" r="6" stroke="#4a90e2" stroke-width="2.5"/>
-                            <path d="M24 8 V14 M24 34 V40 M8 24 H14 M34 24 H40" stroke="#4a90e2" stroke-width="2.5" stroke-linecap="round"/>
-                            <circle cx="50" cy="44" r="4" fill="#00b894" opacity="0.85"/>
-                        </svg>
+                        <span class="seasonal-night-sky-actor seasonal-shooting-star" style="animation-delay:0s;">🌠</span>
+                        <span class="seasonal-night-sky-actor seasonal-shooting-star" style="top:86px;right:38%;animation-delay:1.3s;">✦</span>
+                        <span class="seasonal-night-sky-actor seasonal-santa-3s" style="animation-delay:0s;">🎅🛷</span>
                     `;
                 }
 
                 if (evento === "halloween") {
                     return `
-                        <svg class="seasonal-corner-static seasonal-corner-br seasonal-sway" width="72" height="72" viewBox="0 0 72 72" fill="none">
-                            <ellipse cx="36" cy="42" rx="22" ry="15" fill="#e67e22"/>
-                            <ellipse cx="36" cy="42" rx="11" ry="15" fill="#d35400" opacity="0.65"/>
-                            <path d="M36 27 V20" stroke="#27ae60" stroke-width="3.5" stroke-linecap="round"/>
-                            <polygon points="26,38 31,42 26,43" fill="#2d3436"/>
-                            <polygon points="46,38 41,42 46,43" fill="#2d3436"/>
-                            <path d="M27 47 Q36 53 45 47" stroke="#2d3436" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-                        </svg>
+                        <span class="seasonal-night-sky-actor seasonal-spooky-actor" style="top:64px;font-size:20px;animation-duration:7.5s;animation-delay:0s;">👻</span>
+                        <span class="seasonal-night-sky-actor seasonal-spooky-actor" style="top:92px;font-size:21px;animation-duration:9s;animation-delay:-3s;">🧙‍♀️</span>
+                        <span class="seasonal-night-sky-actor seasonal-spooky-actor" style="top:76px;font-size:16px;animation-duration:5.5s;animation-delay:-1.5s;">🦇</span>
+                        <span class="seasonal-night-sky-actor seasonal-spooky-actor" style="top:105px;font-size:15px;animation-duration:6.2s;animation-delay:-4s;">🦇</span>
+                    `;
+                }
+
+                if (evento === "fin_de_ano") {
+                    return `
+                        <span class="seasonal-night-sky-actor seasonal-shooting-star" style="animation-delay:0.4s;">🌠</span>
+                        <div id="seasonal-ny-countdown">
+                            <div>⏳ Próximo Año</div>
+                            <div id="seasonal-ny-timer">--:--:--</div>
+                        </div>
+                    `;
+                }
+
+                if (evento === "inicio_de_ano") {
+                    return `
+                        <span class="seasonal-firework" style="top:66px;left:16%;animation-delay:0s;">🎆</span>
+                        <span class="seasonal-firework" style="top:84px;left:54%;animation-delay:0.8s;">🎇</span>
+                        <span class="seasonal-firework" style="top:62px;left:80%;animation-delay:1.6s;">🎆</span>
                     `;
                 }
 
                 if (evento === "escarapela") {
                     return `
-                        <svg class="seasonal-corner-static seasonal-corner-tr seasonal-sway" width="68" height="68" viewBox="0 0 68 68" fill="none">
-                            <circle cx="42" cy="24" r="16" fill="#74b9ff"/>
-                            <circle cx="42" cy="24" r="10.5" fill="#ffffff"/>
-                            <circle cx="42" cy="24" r="5" fill="#0984e3"/>
-                            <path d="M36 38 L26 58 L33 55 L38 61 L44 40" fill="#74b9ff" opacity="0.9"/>
-                        </svg>
+                        <span class="seasonal-night-sky-actor seasonal-shooting-star" style="animation-delay:0.5s;">✦</span>
+                        <span class="seasonal-night-sky-actor seasonal-spooky-actor" style="top:70px;font-size:16px;animation-duration:10s;animation-delay:-2s;">🇦🇷</span>
                     `;
                 }
 
                 if (evento === "carnavales") {
                     return `
-                        <svg class="seasonal-corner-static seasonal-corner-tl seasonal-sway" width="74" height="74" viewBox="0 0 74 74" fill="none">
-                            <path d="M12 24 C22 14, 34 14, 42 24 C50 14, 62 14, 68 24 C64 38, 52 42, 42 32 C32 42, 18 38, 12 24 Z" fill="#a29bfe" opacity="0.88"/>
-                            <circle cx="28" cy="25" r="3" fill="#2d3436"/>
-                            <circle cx="54" cy="25" r="3" fill="#2d3436"/>
-                        </svg>
+                        <span class="seasonal-firework" style="top:68px;left:22%;animation-delay:0.2s;">✨</span>
+                        <span class="seasonal-firework" style="top:86px;left:72%;animation-delay:1.2s;">🎉</span>
                     `;
                 }
 
-                return "";
+                return `<span class="seasonal-night-sky-actor seasonal-shooting-star" style="animation-delay:0.6s;">✦</span>`;
+            }
+
+            // Pueblo en la parte inferior decorado según el evento
+            function construirPuebloInferior(evento, oscuro) {
+                const techoColor = oscuro ? "#334155" : "#475569";
+                const muroColor = oscuro ? "#1e293b" : "#e2e8f0";
+                const ventanaColor = oscuro ? "#fde047" : "#38bdf8";
+
+                let adornoEvento = "";
+                if (evento === "navidad") {
+                    adornoEvento = `
+                        <polygon points="95,22 83,46 107,46" fill="#16a34a"/>
+                        <circle cx="95" cy="20" r="3" fill="#facc15"/>
+                        <circle cx="155" cy="30" r="2.8" fill="#ef4444"/>
+                        <circle cx="172" cy="30" r="2.8" fill="#facc15"/>
+                        <circle cx="189" cy="30" r="2.8" fill="#22c55e"/>
+                        <polygon points="295,20 282,46 308,46" fill="#15803d"/>
+                    `;
+                } else if (evento === "halloween") {
+                    adornoEvento = `
+                        <ellipse cx="96" cy="48" rx="8" ry="6" fill="#ea580c"/>
+                        <path d="M96 42 V38" stroke="#16a34a" stroke-width="2"/>
+                        <ellipse cx="288" cy="48" rx="8" ry="6" fill="#ea580c"/>
+                        <path d="M288 42 V38" stroke="#16a34a" stroke-width="2"/>
+                        <circle cx="225" cy="18" r="7" fill="${oscuro ? '#fef08a' : '#cbd5e1'}" opacity="0.8"/>
+                    `;
+                } else if (evento === "fin_de_ano" || evento === "inicio_de_ano") {
+                    adornoEvento = `
+                        <circle cx="95" cy="24" r="3" fill="#facc15"/>
+                        <circle cx="195" cy="20" r="3" fill="#38bdf8"/>
+                        <circle cx="295" cy="24" r="3" fill="#f472b6"/>
+                    `;
+                } else if (evento === "escarapela") {
+                    adornoEvento = `
+                        <circle cx="120" cy="22" r="6" fill="#38bdf8"/>
+                        <circle cx="120" cy="22" r="4" fill="#ffffff"/>
+                        <circle cx="120" cy="22" r="2" fill="#0284c7"/>
+                        <circle cx="265" cy="22" r="6" fill="#38bdf8"/>
+                        <circle cx="265" cy="22" r="4" fill="#ffffff"/>
+                        <circle cx="265" cy="22" r="2" fill="#0284c7"/>
+                    `;
+                } else if (evento === "carnavales") {
+                    adornoEvento = `
+                        <circle cx="85" cy="26" r="3.5" fill="#ec4899"/>
+                        <circle cx="102" cy="22" r="3.5" fill="#eab308"/>
+                        <circle cx="119" cy="26" r="3.5" fill="#10b981"/>
+                        <circle cx="275" cy="26" r="3.5" fill="#8b5cf6"/>
+                        <circle cx="292" cy="22" r="3.5" fill="#f97316"/>
+                    `;
+                }
+
+                return `
+                    <div class="seasonal-village-wrap">
+                        <svg class="seasonal-village-svg" viewBox="0 0 400 64" preserveAspectRatio="none" fill="none">
+                            <rect x="0" y="54" width="400" height="10" fill="${oscuro ? '#0f172a' : '#cbd5e1'}"/>
+                            <!-- Casa 1 -->
+                            <rect x="34" y="34" width="38" height="20" fill="${muroColor}"/>
+                            <polygon points="30,34 53,20 76,34" fill="${techoColor}"/>
+                            <rect x="44" y="40" width="7" height="7" fill="${ventanaColor}"/>
+                            <rect x="56" y="40" width="7" height="7" fill="${ventanaColor}"/>
+                            <!-- Casa 2 (central / puesto) -->
+                            <rect x="145" y="30" width="54" height="24" fill="${muroColor}"/>
+                            <polygon points="140,30 172,15 204,30" fill="${techoColor}"/>
+                            <rect x="155" y="37" width="8" height="8" fill="${ventanaColor}"/>
+                            <rect x="169" y="37" width="8" height="8" fill="${ventanaColor}"/>
+                            <rect x="183" y="37" width="8" height="8" fill="${ventanaColor}"/>
+                            <!-- Casa 3 -->
+                            <rect x="245" y="35" width="36" height="19" fill="${muroColor}"/>
+                            <polygon points="241,35 263,22 285,35" fill="${techoColor}"/>
+                            <rect x="253" y="41" width="7" height="7" fill="${ventanaColor}"/>
+                            <rect x="266" y="41" width="7" height="7" fill="${ventanaColor}"/>
+                            <!-- Casa 4 -->
+                            <rect x="320" y="33" width="42" height="21" fill="${muroColor}"/>
+                            <polygon points="316,33 341,19 366,33" fill="${techoColor}"/>
+                            <rect x="331" y="40" width="8" height="7" fill="${ventanaColor}"/>
+                            <rect x="345" y="40" width="8" height="7" fill="${ventanaColor}"/>
+                            ${adornoEvento}
+                        </svg>
+                    </div>
+                `;
             }
 
             function construirParticulasMoviles(evento) {
                 const configs = {
-                    navidad: { glyphs: ["❄️", "✨", "✦"], count: 9, minDur: 9, maxDur: 15, dayOp: 0.34, nightOp: 0.25 },
-                    fin_de_ano: { glyphs: ["✨", "✦", "•"], count: 9, minDur: 8, maxDur: 14, dayOp: 0.30, nightOp: 0.26 },
-                    inicio_de_ano: { glyphs: ["✦", "•", "✨"], count: 8, minDur: 9, maxDur: 15, dayOp: 0.28, nightOp: 0.22 },
-                    halloween: { glyphs: ["🍂", "✦", "•"], count: 8, minDur: 9, maxDur: 15, dayOp: 0.28, nightOp: 0.24 },
-                    escarapela: { glyphs: ["✦", "•", "✧"], count: 8, minDur: 9, maxDur: 15, dayOp: 0.28, nightOp: 0.22 },
-                    carnavales: { glyphs: ["•", "✦", "✧"], count: 10, minDur: 8, maxDur: 13, dayOp: 0.30, nightOp: 0.24 }
+                    navidad: { glyphs: ["❄️", "✦", "•"], count: 7, minDur: 9, maxDur: 15, dayOp: 0.28, nightOp: 0.22 },
+                    fin_de_ano: { glyphs: ["✨", "✦", "•"], count: 7, minDur: 9, maxDur: 14, dayOp: 0.26, nightOp: 0.24 },
+                    inicio_de_ano: { glyphs: ["✦", "•", "✨"], count: 7, minDur: 9, maxDur: 15, dayOp: 0.25, nightOp: 0.20 },
+                    halloween: { glyphs: ["🍂", "✦", "•"], count: 7, minDur: 9, maxDur: 15, dayOp: 0.25, nightOp: 0.20 },
+                    escarapela: { glyphs: ["✦", "•", "✧"], count: 7, minDur: 9, maxDur: 15, dayOp: 0.25, nightOp: 0.20 },
+                    carnavales: { glyphs: ["•", "✦", "✧"], count: 8, minDur: 8, maxDur: 13, dayOp: 0.26, nightOp: 0.22 }
                 };
 
                 const cfg = configs[evento];
@@ -3308,22 +3535,55 @@
                 for (let i = 0; i < cfg.count; i++) {
                     const glyph = cfg.glyphs[i % cfg.glyphs.length];
                     const color = colores[i % colores.length];
-                    const leftPct = Math.round(((i + 0.5) / cfg.count) * 92 + (i % 2 === 0 ? -2 : 2));
+                    const leftPct = Math.round(((i + 0.5) / cfg.count) * 90 + 4);
                     const dur = (cfg.minDur + ((i * 1.7) % (cfg.maxDur - cfg.minDur))).toFixed(1);
                     const delay = (-((i * 2.1) % cfg.maxDur)).toFixed(1);
-                    const drift = (i % 2 === 0 ? 18 : -18) + ((i % 3) * 5);
-                    const rot = (i % 2 === 0 ? 120 : -120);
-                    const size = glyph === "•" ? "13px" : "14px";
+                    const drift = (i % 2 === 0 ? 16 : -16) + ((i % 3) * 4);
+                    const rot = (i % 2 === 0 ? 110 : -110);
+                    const size = "13px";
 
                     html += `<span class="seasonal-floating-item" style="left:${leftPct}%;font-size:${size};color:${color};animation-duration:${dur}s;animation-delay:${delay}s;--drift-x:${drift}px;--rot-deg:${rot}deg;--item-opacity-day:${cfg.dayOp};--item-opacity-night:${cfg.nightOp};">${glyph}</span>`;
                 }
                 return html;
             }
 
+            function actualizarContadorFinDeAno() {
+                const timerEl = document.getElementById("seasonal-ny-timer");
+                if (!timerEl) return;
+                const ahora = new Date();
+                const proximoAno = ahora.getMonth() === 0 && ahora.getDate() === 1 && ahora.getHours() === 0
+                    ? ahora.getFullYear()
+                    : (ahora.getMonth() === 11 ? ahora.getFullYear() + 1 : ahora.getFullYear());
+                const objetivo = new Date(proximoAno, 0, 1, 0, 0, 0);
+                const diff = objetivo.getTime() - ahora.getTime();
+
+                if (diff <= 0) {
+                    timerEl.textContent = "¡FELIZ AÑO!";
+                    return;
+                }
+
+                const totalSeg = Math.floor(diff / 1000);
+                const dias = Math.floor(totalSeg / 86400);
+                const horas = Math.floor((totalSeg % 86400) / 3600);
+                const mins = Math.floor((totalSeg % 3600) / 60);
+                const segs = totalSeg % 60;
+
+                const hh = String(horas).padStart(2, "0");
+                const mm = String(mins).padStart(2, "0");
+                const ss = String(segs).padStart(2, "0");
+
+                timerEl.textContent = dias > 0 ? `${dias}d ${hh}:${mm}:${ss}` : `${hh}:${mm}:${ss}`;
+            }
+
             function actualizarEfectoEstacional() {
                 const layer = document.getElementById("seasonal-decor-layer");
                 const tag = document.getElementById("seasonal-subtle-tag");
                 if (!layer) return;
+
+                if (countdownIntervalId) {
+                    clearInterval(countdownIntervalId);
+                    countdownIntervalId = null;
+                }
 
                 const evento = detectarEventoActivo(new Date());
                 if (!evento) {
@@ -3336,6 +3596,19 @@
                     return;
                 }
 
+                const oscuro = esModoOscuro();
+                const cieloHtml = oscuro ? construirCieloDeNoche(evento) : construirNubesDeDia();
+                const puebloHtml = construirPuebloInferior(evento, oscuro);
+                const particulasHtml = construirParticulasMoviles(evento);
+
+                layer.innerHTML = cieloHtml + particulasHtml + puebloHtml;
+                layer.classList.add("active-event");
+
+                if (oscuro && evento === "fin_de_ano") {
+                    actualizarContadorFinDeAno();
+                    countdownIntervalId = setInterval(actualizarContadorFinDeAno, 1000);
+                }
+
                 const etiquetas = {
                     navidad: "🎄 Navidad",
                     fin_de_ano: "🥂 Fin de Año",
@@ -3345,13 +3618,21 @@
                     carnavales: "🎭 Carnavales"
                 };
 
-                layer.innerHTML = construirSvgEstatico(evento) + construirParticulasMoviles(evento);
-                layer.classList.add("active-event");
-
                 if (tag) {
                     tag.textContent = etiquetas[evento] || "";
                     tag.style.display = etiquetas[evento] ? "inline-block" : "none";
                 }
+            }
+
+            if (document.body && typeof MutationObserver !== "undefined") {
+                const themeObserver = new MutationObserver((mutations) => {
+                    for (const m of mutations) {
+                        if (m.type === "attributes" && m.attributeName === "data-theme") {
+                            actualizarEfectoEstacional();
+                        }
+                    }
+                });
+                themeObserver.observe(document.body, { attributes: true, attributeFilter: ["data-theme"] });
             }
 
             if (document.readyState === "loading") {
@@ -3361,6 +3642,6 @@
             }
         })();
 
-    </script>
+        </script>
 </body>
 </html>
