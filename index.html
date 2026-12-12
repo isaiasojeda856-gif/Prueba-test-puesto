@@ -11,6 +11,9 @@
     <!-- Firebase SDK (Compat) -->
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+    <!-- Mapa Leaflet para Ver Recorrido Seguido -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <style>
         :root {
             --bg-color: #f4f6f9;
@@ -345,6 +348,15 @@
             flex-shrink: 0;
         }
 
+        #mapa-recorrido-seguido {
+            width: 100%;
+            height: 260px;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            margin-bottom: 12px;
+            z-index: 1;
+        }
+
         /* Contenedor de Botones de IA */
         .ai-buttons-container {
             display: flex;
@@ -453,7 +465,6 @@
             border-color: var(--header-bg);
         }
 
-        /* Estados específicos del Calendario de Francos */
         .franco-cell {
             cursor: pointer;
             transition: transform 0.15s, background-color 0.2s;
@@ -567,10 +578,7 @@
             letter-spacing: 0.5px;
         }
 
-        /* =========================================================
-           EFECTOS VISUALES ESTACIONALES V3: PUEBLO DETALLADO Y CIELO DE ALTA CALIDAD
-           No bloquean clics ni interfieren con la interfaz o herramientas
-           ========================================================= */
+        /* EFECTOS VISUALES ESTACIONALES V3 */
         #seasonal-decor-layer {
             position: fixed;
             inset: 0;
@@ -603,33 +611,16 @@
         }
 
         @keyframes seasonalCloudDriftV3 {
-            0% {
-                transform: translate3d(-190px, 0, 0);
-            }
-            50% {
-                transform: translate3d(calc(50vw - 40px), -4px, 0);
-            }
-            100% {
-                transform: translate3d(calc(100vw + 190px), 0, 0);
-            }
+            0% { transform: translate3d(-190px, 0, 0); }
+            50% { transform: translate3d(calc(50vw - 40px), -4px, 0); }
+            100% { transform: translate3d(calc(100vw + 190px), 0, 0); }
         }
 
         @keyframes seasonalMeteorStreak {
-            0% {
-                transform: translate3d(0, 0, 0) rotate(-32deg) scaleX(0.3);
-                opacity: 0;
-            }
-            10% {
-                transform: translate3d(-25px, 14px, 0) rotate(-32deg) scaleX(1);
-                opacity: 0.92;
-            }
-            75% {
-                opacity: 0.75;
-            }
-            100% {
-                transform: translate3d(-290px, 165px, 0) rotate(-32deg) scaleX(0.4);
-                opacity: 0;
-            }
+            0% { transform: translate3d(0, 0, 0) rotate(-32deg) scaleX(0.3); opacity: 0; }
+            10% { transform: translate3d(-25px, 14px, 0) rotate(-32deg) scaleX(1); opacity: 0.92; }
+            75% { opacity: 0.75; }
+            100% { transform: translate3d(-290px, 165px, 0) rotate(-32deg) scaleX(0.4); opacity: 0; }
         }
 
         .seasonal-meteor-v3 {
@@ -656,24 +647,11 @@
         }
 
         @keyframes seasonalSantaRun3s {
-            0% {
-                transform: translate3d(-150px, 16px, 0);
-                opacity: 0;
-            }
-            8% {
-                opacity: 0.92;
-            }
-            48% {
-                transform: translate3d(calc(48vw - 40px), -6px, 0);
-                opacity: 0.95;
-            }
-            88% {
-                opacity: 0.9;
-            }
-            100% {
-                transform: translate3d(calc(100vw + 150px), 10px, 0);
-                opacity: 0;
-            }
+            0% { transform: translate3d(-150px, 16px, 0); opacity: 0; }
+            8% { opacity: 0.92; }
+            48% { transform: translate3d(calc(48vw - 40px), -6px, 0); opacity: 0.95; }
+            88% { opacity: 0.9; }
+            100% { transform: translate3d(calc(100vw + 150px), 10px, 0); opacity: 0; }
         }
 
         .seasonal-santa-v3 {
@@ -698,28 +676,12 @@
         }
 
         @keyframes seasonalSpookyFlightV3 {
-            0% {
-                transform: translate3d(-130px, 6px, 0) scale(0.95);
-                opacity: 0;
-            }
-            12% {
-                opacity: 0.86;
-            }
-            35% {
-                transform: translate3d(32vw, -12px, 0) scale(1.03);
-                opacity: 0.9;
-            }
-            68% {
-                transform: translate3d(68vw, 8px, 0) scale(0.98);
-                opacity: 0.85;
-            }
-            88% {
-                opacity: 0.78;
-            }
-            100% {
-                transform: translate3d(calc(100vw + 130px), -6px, 0) scale(0.95);
-                opacity: 0;
-            }
+            0% { transform: translate3d(-130px, 6px, 0) scale(0.95); opacity: 0; }
+            12% { opacity: 0.86; }
+            35% { transform: translate3d(32vw, -12px, 0) scale(1.03); opacity: 0.9; }
+            68% { transform: translate3d(68vw, 8px, 0) scale(0.98); opacity: 0.85; }
+            88% { opacity: 0.78; }
+            100% { transform: translate3d(calc(100vw + 130px), -6px, 0) scale(0.95); opacity: 0; }
         }
 
         .seasonal-spooky-v3 {
@@ -757,24 +719,11 @@
         }
 
         @keyframes seasonalPlaneFlyDay {
-            0% {
-                transform: translate3d(-140px, 8px, 0) scale(0.95);
-                opacity: 0;
-            }
-            10% {
-                opacity: 0.9;
-            }
-            50% {
-                transform: translate3d(48vw, -8px, 0) scale(1);
-                opacity: 0.92;
-            }
-            90% {
-                opacity: 0.85;
-            }
-            100% {
-                transform: translate3d(calc(100vw + 140px), -14px, 0) scale(0.96);
-                opacity: 0;
-            }
+            0% { transform: translate3d(-140px, 8px, 0) scale(0.95); opacity: 0; }
+            10% { opacity: 0.9; }
+            50% { transform: translate3d(48vw, -8px, 0) scale(1); opacity: 0.92; }
+            90% { opacity: 0.85; }
+            100% { transform: translate3d(calc(100vw + 140px), -14px, 0) scale(0.96); opacity: 0; }
         }
 
         .seasonal-plane-day {
@@ -796,24 +745,11 @@
         }
 
         @keyframes seasonalRioParade {
-            0% {
-                transform: translate3d(-130px, 0, 0);
-                opacity: 0;
-            }
-            12% {
-                opacity: 0.95;
-            }
-            50% {
-                transform: translate3d(48vw, -5px, 0);
-                opacity: 0.98;
-            }
-            88% {
-                opacity: 0.92;
-            }
-            100% {
-                transform: translate3d(calc(100vw + 130px), 0, 0);
-                opacity: 0;
-            }
+            0% { transform: translate3d(-130px, 0, 0); opacity: 0; }
+            12% { opacity: 0.95; }
+            50% { transform: translate3d(48vw, -5px, 0); opacity: 0.98; }
+            88% { opacity: 0.92; }
+            100% { transform: translate3d(calc(100vw + 130px), 0, 0); opacity: 0; }
         }
 
         .seasonal-rio-parade-item {
@@ -836,33 +772,15 @@
         }
 
         @keyframes seasonalFireworkRingV3 {
-            0% {
-                transform: translate(-50%, -50%) scale(0.15);
-                opacity: 0.95;
-            }
-            55% {
-                transform: translate(-50%, -50%) scale(1.15);
-                opacity: 0.72;
-            }
-            100% {
-                transform: translate(-50%, -50%) scale(1.65);
-                opacity: 0;
-            }
+            0% { transform: translate(-50%, -50%) scale(0.15); opacity: 0.95; }
+            55% { transform: translate(-50%, -50%) scale(1.15); opacity: 0.72; }
+            100% { transform: translate(-50%, -50%) scale(1.65); opacity: 0; }
         }
 
         @keyframes seasonalFireworkSparkV3 {
-            0% {
-                transform: scale(0.3);
-                opacity: 0;
-            }
-            25% {
-                transform: scale(1.1);
-                opacity: 0.95;
-            }
-            100% {
-                transform: scale(1.5);
-                opacity: 0;
-            }
+            0% { transform: scale(0.3); opacity: 0; }
+            25% { transform: scale(1.1); opacity: 0.95; }
+            100% { transform: scale(1.5); opacity: 0; }
         }
 
         .seasonal-firework-v3 {
@@ -930,14 +848,8 @@
         }
 
         @keyframes seasonalSmokeRise {
-            0% {
-                transform: translateY(0) scale(0.7);
-                opacity: 0.45;
-            }
-            100% {
-                transform: translateY(-12px) translateX(4px) scale(1.25);
-                opacity: 0;
-            }
+            0% { transform: translateY(0) scale(0.7); opacity: 0.45; }
+            100% { transform: translateY(-12px) translateX(4px) scale(1.25); opacity: 0; }
         }
 
         .seasonal-chimney-smoke {
@@ -956,20 +868,10 @@
         }
 
         @keyframes seasonalFloatFallV3 {
-            0% {
-                transform: translate3d(0, -24px, 0) rotate(0deg);
-                opacity: 0;
-            }
-            12% {
-                opacity: var(--item-opacity-day, 0.30);
-            }
-            88% {
-                opacity: var(--item-opacity-day, 0.30);
-            }
-            100% {
-                transform: translate3d(var(--drift-x, 18px), calc(100vh - 136px), 0) rotate(var(--rot-deg, 140deg));
-                opacity: 0;
-            }
+            0% { transform: translate3d(0, -24px, 0) rotate(0deg); opacity: 0; }
+            12% { opacity: var(--item-opacity-day, 0.30); }
+            88% { opacity: var(--item-opacity-day, 0.30); }
+            100% { transform: translate3d(var(--drift-x, 18px), calc(100vh - 136px), 0) rotate(var(--rot-deg, 140deg)); opacity: 0; }
         }
 
         [data-theme="dark"] .seasonal-floating-item {
@@ -977,20 +879,10 @@
         }
 
         @keyframes seasonalFloatFallDarkV3 {
-            0% {
-                transform: translate3d(0, -24px, 0) rotate(0deg);
-                opacity: 0;
-            }
-            12% {
-                opacity: var(--item-opacity-night, 0.24);
-            }
-            88% {
-                opacity: var(--item-opacity-night, 0.24);
-            }
-            100% {
-                transform: translate3d(var(--drift-x, 18px), calc(100vh - 136px), 0) rotate(var(--rot-deg, 140deg));
-                opacity: 0;
-            }
+            0% { transform: translate3d(0, -24px, 0) rotate(0deg); opacity: 0; }
+            12% { opacity: var(--item-opacity-night, 0.24); }
+            88% { opacity: var(--item-opacity-night, 0.24); }
+            100% { transform: translate3d(var(--drift-x, 18px), calc(100vh - 136px), 0) rotate(var(--rot-deg, 140deg)); opacity: 0; }
         }
 
         #seasonal-subtle-tag {
@@ -1385,6 +1277,7 @@
                         </p>
                     </div>
 
+                    <div id="mapa-recorrido-seguido"></div>
                     <div id="ruta-lista-puntos"></div>
                 </div>
             </div>
@@ -1924,575 +1817,48 @@
             <span>Yo</span>
         </button>
     </nav>
+        let mapaRecorridoObj = null;
+        let capaRecorridoGrupo = null;
 
-    <script>
-        // ==========================================
-        // CONFIGURACIÓN DE FIREBASE EN TIEMPO REAL
-        // ==========================================
-        const firebaseConfig = {
-            databaseURL: "https://puesto2-soles-default-rtdb.firebaseio.com/"
-        };
+        function inicializarMapaRecorrido() {
+            const mapEl = document.getElementById('mapa-recorrido-seguido');
+            if (!mapEl || typeof L === 'undefined') return;
 
-        firebase.initializeApp(firebaseConfig);
-        const db = firebase.database();
-
-        let cloudState = {
-            servicio: null,
-            francos: {},
-            usuarios: {},
-            puntos_qr: {},
-            recorridos_logs: {},
-            guardias: {
-                "BIASUCCI TO": { turno: "mañana", horario: "07HS A 15HS" },
-                "OJEDA ISAIA": { turno: "tarde", horario: "15HS A 23HS" },
-                "BAZAN MICA": { turno: "noche", horario: "23HS A 07HS" },
-                "FRANCO": { turno: "MOTO/MONOTRIB", horario: "18HS A 02HS" }
+            if (!mapaRecorridoObj) {
+                mapaRecorridoObj = L.map('mapa-recorrido-seguido').setView([-33.111862, -64.401485], 16);
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    maxZoom: 19,
+                    attribution: '&copy; OpenStreetMap'
+                }).addTo(mapaRecorridoObj);
+                capaRecorridoGrupo = L.layerGroup().addTo(mapaRecorridoObj);
             }
-        };
 
-        db.ref('puesto2').on('value', (snapshot) => {
-            const data = snapshot.val();
-            if (data) {
-                if (data.servicio !== undefined) cloudState.servicio = data.servicio;
-                if (data.francos) cloudState.francos = data.francos;
-                if (data.guardias) cloudState.guardias = data.guardias;
-                cloudState.usuarios = data.usuarios || {};
-                if (data.puntos_qr) cloudState.puntos_qr = data.puntos_qr;
-                if (data.recorridos_logs) cloudState.recorridos_logs = data.recorridos_logs;
-            }
-            document.getElementById('firebase-status').textContent = "En línea (Nube)";
-            document.getElementById('firebase-status').style.background = "#00b894";
-            sincronizarUICompleta();
-        }, (error) => {
-            document.getElementById('firebase-status').textContent = "Sin conexión";
-            document.getElementById('firebase-status').style.background = "#d63031";
-        });
-
-        function sincronizarUICompleta() {
-            actualizarUIEstadoTurno();
-            actualizarPanelBorrarCuentasTestApk();
-            if (document.getElementById('form-francos').style.display === 'block') {
-                renderizarModuloFrancos();
-            }
-            if (document.getElementById('form-recorrido-viewer').style.display === 'block' && qrPinValidado) {
-                renderizarVistaRecorrido();
-            }
+            setTimeout(() => {
+                if (mapaRecorridoObj) mapaRecorridoObj.invalidateSize();
+            }, 150);
         }
 
-        // ==========================================
-        // OPCIÓN EXCLUSIVA DE CUENTA TEST APK: BORRAR CUENTAS
-        // ==========================================
-        function esCuentaTestApk() {
-            const sesion = obtenerSesionActiva();
-            if (!sesion || !sesion.nombre) return false;
-            return sesion.nombre.trim().toUpperCase() === "TEST APK";
-        }
-
-        function actualizarPanelBorrarCuentasTestApk() {
-            const card = document.getElementById('test-apk-admin-card');
-            const select = document.getElementById('testApkSelectCuenta');
-            if (!card || !select) return;
-
-            if (!esCuentaTestApk()) {
-                card.style.display = 'none';
-                select.innerHTML = '<option value="">-- Seleccionar cuenta --</option>';
-                return;
+        function obtenerCoordenadasPuntoRecorrido(puntoObj) {
+            if (!puntoObj) return null;
+            const lat = parseFloat(puntoObj.lat ?? puntoObj.latitude);
+            const lng = parseFloat(puntoObj.lng ?? puntoObj.lon ?? puntoObj.longitude);
+            if (!Number.isNaN(lat) && !Number.isNaN(lng)) {
+                return [lat, lng];
             }
-
-            card.style.display = 'block';
-            const usuariosObj = cloudState.usuarios || {};
-            const keys = Object.keys(usuariosObj);
-            const previousValue = select.value;
-
-            select.innerHTML = '<option value="">-- Seleccionar cuenta --</option>';
-
-            keys.forEach((dniKey) => {
-                const usr = usuariosObj[dniKey];
-                if (!usr) return;
-                const nombreUsr = String(usr.nombre || '').trim();
-                const dniUsr = String(usr.dni || dniKey).trim();
-                if (nombreUsr.toUpperCase() === "TEST APK") return;
-
-                const option = document.createElement('option');
-                option.value = dniKey;
-                option.textContent = `${nombreUsr || 'Sin nombre'} (DNI: ${dniUsr})`;
-                select.appendChild(option);
-            });
-
-            if (previousValue && Array.from(select.options).some(opt => opt.value === previousValue)) {
-                select.value = previousValue;
-            }
-        }
-
-        function borrarCuentaDesdeTestApk() {
-            if (!esCuentaTestApk()) {
-                alert("Acceso denegado. Solo la cuenta TEST APK puede borrar cuentas.");
-                return;
-            }
-
-            const select = document.getElementById('testApkSelectCuenta');
-            const dniSeleccionado = select ? select.value : "";
-            if (!dniSeleccionado) {
-                alert("Selecciona una cuenta para borrar.");
-                return;
-            }
-
-            const usuariosObj = cloudState.usuarios || {};
-            const cuentaObj = usuariosObj[dniSeleccionado];
-            if (!cuentaObj) {
-                alert("La cuenta seleccionada ya no existe.");
-                actualizarPanelBorrarCuentasTestApk();
-                return;
-            }
-
-            const nombreCuenta = String(cuentaObj.nombre || dniSeleccionado).trim();
-            if (nombreCuenta.toUpperCase() === "TEST APK") {
-                alert("No se puede borrar la cuenta TEST APK.");
-                return;
-            }
-
-            if (!confirm(`¿Seguro que deseas borrar la cuenta "${nombreCuenta}" (DNI: ${dniSeleccionado})?`)) {
-                return;
-            }
-
-            db.ref(`puesto2/usuarios/${dniSeleccionado}`).remove()
-                .then(() => {
-                    const guardiasObj = { ...(cloudState.guardias || {}) };
-                    let guardiasModificadas = false;
-
-                    Object.keys(guardiasObj).forEach((gKey) => {
-                        const gData = guardiasObj[gKey];
-                        const coincideNombre = gKey.toUpperCase() === nombreCuenta.toUpperCase();
-                        const coincideDni = gData && String(gData.dni || '').trim() === String(dniSeleccionado).trim();
-                        if ((coincideNombre || coincideDni) && gKey.toUpperCase() !== "TEST APK") {
-                            delete guardiasObj[gKey];
-                            guardiasModificadas = true;
-                        }
-                    });
-
-                    if (guardiasModificadas) {
-                        return db.ref('puesto2/guardias').set(guardiasObj);
-                    }
-                })
-                .then(() => {
-                    if (cloudState.usuarios && cloudState.usuarios[dniSeleccionado]) {
-                        delete cloudState.usuarios[dniSeleccionado];
-                    }
-                    actualizarPanelBorrarCuentasTestApk();
-                    if (document.getElementById('form-francos').style.display === 'block') {
-                        renderizarModuloFrancos();
-                    }
-                    alert(`Cuenta "${nombreCuenta}" borrada correctamente.`);
-                })
-                .catch((err) => {
-                    alert("Error al borrar la cuenta: " + (err && err.message ? err.message : "Intenta nuevamente."));
-                });
-        }
-
-        // ==========================================
-        // CONTROL DE ACCESO APK (WEBINTOAPP) + PIN 4920
-        // ==========================================
-        const QR_PIN_OFICIAL = "4920";
-        let qrPinValidado = false;
-        let html5QrScannerObj = null;
-        let streamVideoDirecto = null;
-        let qrPuntoActual = null;
-        let qrFase1Seleccion = "";
-        let qrFase2Seleccion = "";
-
-        function esEjecucionDesdeApk() {
-            const params = new URLSearchParams(window.location.search);
-            if (params.get('app') === 'puesto2_apk') {
-                localStorage.setItem('bs_apk_verificada', 'true');
-                return true;
-            }
-            if (localStorage.getItem('bs_apk_verificada') === 'true') {
-                return true;
-            }
-            const ua = navigator.userAgent || "";
-            if (/; wv\)/i.test(ua) || typeof window.Android !== 'undefined' || typeof window.WebIntoApp !== 'undefined') {
-                return true;
-            }
-            return false;
-        }
-
-        function validarPinParaQr(origen) {
-            const inputId = origen === 'scanner' ? 'qrPinInput' : 'rutaPinInput';
-            const valor = (document.getElementById(inputId).value || "").trim();
-            if (valor !== QR_PIN_OFICIAL) {
-                alert("PIN incorrecto. Acceso denegado.");
-                document.getElementById(inputId).value = "";
-                document.getElementById(inputId).focus();
-                return;
-            }
-            qrPinValidado = true;
-            if (origen === 'scanner') {
-                openQrScannerForm();
-            } else {
-                openRecorridoViewerForm();
-            }
-        }
-
-        function ocultarTodosSubformulariosHerramientas() {
-            detenerCamaraQr();
-            document.getElementById('tools-menu').style.display = 'none';
-            document.getElementById('form-qr-scanner').style.display = 'none';
-            document.getElementById('form-recorrido-viewer').style.display = 'none';
-            document.getElementById('form-rondin').style.display = 'none';
-            document.getElementById('form-guardia').style.display = 'none';
-            document.getElementById('form-francos').style.display = 'none';
-            if (document.getElementById('form-juegos')) document.getElementById('form-juegos').style.display = 'none';
-            if (document.getElementById('form-ajedrez')) document.getElementById('form-ajedrez').style.display = 'none';
-        }
-
-        function openQrScannerForm() {
-            ocultarTodosSubformulariosHerramientas();
-            document.getElementById('form-qr-scanner').style.display = 'block';
-            document.getElementById('back-icon').style.display = 'inline';
-
-            if (!esEjecucionDesdeApk()) {
-                document.getElementById('qr-apk-blocked').style.display = 'block';
-                document.getElementById('qr-pin-gate').style.display = 'none';
-                document.getElementById('qr-scanner-workspace').style.display = 'none';
-                return;
-            }
-
-            document.getElementById('qr-apk-blocked').style.display = 'none';
-
-            if (!qrPinValidado) {
-                document.getElementById('qr-pin-gate').style.display = 'block';
-                document.getElementById('qr-scanner-workspace').style.display = 'none';
-                document.getElementById('qrPinInput').value = "";
-                return;
-            }
-
-            document.getElementById('qr-pin-gate').style.display = 'none';
-            document.getElementById('qr-scanner-workspace').style.display = 'block';
-            document.getElementById('qr-survey-card').style.display = 'none';
-            iniciarCamaraQr();
-        }
-
-        function abrirStreamDirectoEnContenedor(forzado = false) {
-            const statusEl = document.getElementById('qr-reader-status');
-            const readerEl = document.getElementById('qr-reader');
-
-            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-                if (statusEl) {
-                    statusEl.textContent = "Este WebView no expone getUserMedia (verifica HTTPS o permisos de cámara).";
-                }
-                return Promise.reject(new Error("getUserMedia no disponible"));
-            }
-
-            if (statusEl) {
-                statusEl.textContent = forzado ? "Forzando apertura de cámara..." : "Abriendo cámara directa...";
-            }
-
-            return navigator.mediaDevices.getUserMedia({
-                video: { facingMode: { ideal: "environment" } },
-                audio: false
-            })
-            .catch(() => navigator.mediaDevices.getUserMedia({ video: true, audio: false }))
-            .then((stream) => {
-                if (streamVideoDirecto) {
-                    streamVideoDirecto.getTracks().forEach(t => t.stop());
-                }
-                streamVideoDirecto = stream;
-
-                const video = document.createElement("video");
-                video.setAttribute("playsinline", "true");
-                video.setAttribute("autoplay", "true");
-                video.muted = true;
-                video.style.width = "100%";
-                video.style.maxHeight = "280px";
-                video.style.objectFit = "cover";
-                video.srcObject = stream;
-
-                if (readerEl) {
-                    readerEl.innerHTML = "";
-                    readerEl.appendChild(video);
-                }
-                video.play().catch(() => {});
-
-                if (statusEl) {
-                    statusEl.textContent = "📸 Cámara activa. Si no lee sola, usa el respaldo manual o escanea y pega la clave.";
-                }
-                return stream;
-            })
-            .catch((err) => {
-                const detalle = err
-                    ? ((err.name || "Error") + (err.message ? ": " + err.message : ""))
-                    : "Sin detalle";
-                if (statusEl) {
-                    statusEl.textContent = "❌ No se pudo abrir la cámara (" + detalle + ").";
-                }
-                throw err;
-            });
-        }
-
-        function iniciarCamaraQr() {
-            const statusEl = document.getElementById('qr-reader-status');
-            const readerEl = document.getElementById('qr-reader');
-
-            detenerCamaraQr();
-            if (readerEl) readerEl.innerHTML = "";
-            if (statusEl) statusEl.textContent = "Solicitando cámara...";
-
-            let resuelto = false;
-
-            const intentarDirecto = () => {
-                if (resuelto) return;
-                resuelto = true;
-                abrirStreamDirectoEnContenedor(false).catch(() => {});
-            };
-
-            const timerFallback = setTimeout(() => {
-                if (!resuelto) intentarDirecto();
-            }, 2200);
-
-            if (typeof Html5Qrcode !== 'undefined' && readerEl) {
-                html5QrScannerObj = new Html5Qrcode("qr-reader");
-                html5QrScannerObj.start(
-                    { facingMode: "environment" },
-                    { fps: 10, qrbox: { width: 220, height: 220 } },
-                    (decodedText) => {
-                        resuelto = true;
-                        clearTimeout(timerFallback);
-                        procesarLecturaQr(decodedText);
-                    },
-                    () => {}
-                ).then(() => {
-                    resuelto = true;
-                    clearTimeout(timerFallback);
-                    if (statusEl) {
-                        statusEl.textContent = "📷 Apunta la cámara al código QR del punto...";
-                    }
-                }).catch(() => {
-                    clearTimeout(timerFallback);
-                    intentarDirecto();
-                });
-            } else {
-                clearTimeout(timerFallback);
-                intentarDirecto();
-            }
-        }
-
-        function forzarAperturaCamaraQr() {
-            detenerCamaraQr();
-            const readerEl = document.getElementById('qr-reader');
-            if (readerEl) readerEl.innerHTML = "";
-            abrirStreamDirectoEnContenedor(true).catch(() => {});
-        }
-
-        function reiniciarCamaraQr() {
-            document.getElementById('qr-survey-card').style.display = 'none';
-            iniciarCamaraQr();
-        }
-
-        function detenerCamaraQr() {
-            if (streamVideoDirecto) {
-                streamVideoDirecto.getTracks().forEach(track => {
-                    try { track.stop(); } catch (e) {}
-                });
-                streamVideoDirecto = null;
-            }
-            if (html5QrScannerObj) {
-                try {
-                    html5QrScannerObj.stop().then(() => {
-                        html5QrScannerObj.clear();
-                    }).catch(() => {});
-                } catch (e) {}
-                html5QrScannerObj = null;
-            }
-        }
-
-        function cargarQrManual() {
-            const input = document.getElementById('qrManualInput');
-            const valor = input ? input.value.trim() : "";
-            if (!valor) {
-                alert("Ingresa o pega una clave de QR (por ejemplo: m82_l87_qr).");
-                if (input) input.focus();
-                return;
-            }
-            procesarLecturaQr(valor);
-        }
-
-        function procesarLecturaQr(textoLeido) {
-            let clave = (textoLeido || "").trim();
-            const matchClave = clave.match(/m\d+_l\d+_qr/i);
-            if (matchClave) {
-                clave = matchClave[0].toLowerCase();
-            } else {
-                clave = clave.toLowerCase();
-            }
-
-            const puntos = cloudState.puntos_qr || {};
-            const punto = puntos[clave];
-
-            if (!punto || punto.activo === false) {
-                alert("Código QR no reconocido o inactivo en Puesto 2: " + textoLeido);
-                return;
-            }
-
-            detenerCamaraQr();
-            document.getElementById('qr-reader-status').textContent = "✅ Punto detectado correctamente.";
-
-            qrPuntoActual = { key: clave, ...punto, fotoUrl: (punto.fotoUrl || "").trim() };
-            qrFase1Seleccion = "";
-            qrFase2Seleccion = "";
-
-            document.getElementById('qrPuntoOrdenBadge').textContent = `PUNTO #${punto.orden || '-'}`;
-            document.getElementById('qrPuntoKeyLabel').textContent = clave;
-            document.getElementById('qrPuntoUbicacion').textContent = punto.textoUbicacion || clave;
-
-            const fotoEl = document.getElementById('qrPuntoFoto');
-            if (qrPuntoActual.fotoUrl) {
-                fotoEl.src = qrPuntoActual.fotoUrl;
-                fotoEl.style.display = 'block';
-            } else {
-                fotoEl.style.display = 'none';
-                fotoEl.removeAttribute('src');
-            }
-
-            ['Inicia', 'Continúa', 'Finaliza'].forEach(op => {
-                document.getElementById('btn-fase1-' + op).classList.remove('active');
-            });
-            document.getElementById('btn-fase2-sin').classList.remove('active-ok');
-            document.getElementById('btn-fase2-con').classList.remove('active-warn');
-            document.getElementById('qr-fase2-container').style.display = 'none';
-            document.getElementById('qr-novedades-box').style.display = 'none';
-            document.getElementById('qrNovedadesTexto').value = "";
-            document.getElementById('btnEnviarMarcajeQr').style.display = 'none';
-
-            document.getElementById('qr-survey-card').style.display = 'block';
-            document.getElementById('qr-survey-card').scrollIntoView({ behavior: 'smooth' });
-        }
-
-        function seleccionarFase1(estado) {
-            qrFase1Seleccion = estado;
-            ['Inicia', 'Continúa', 'Finaliza'].forEach(op => {
-                const btn = document.getElementById('btn-fase1-' + op);
-                if (op === estado) btn.classList.add('active');
-                else btn.classList.remove('active');
-            });
-            document.getElementById('qr-fase2-container').style.display = 'block';
-        }
-
-        function seleccionarFase2(tipo) {
-            qrFase2Seleccion = tipo;
-            const btnSin = document.getElementById('btn-fase2-sin');
-            const btnCon = document.getElementById('btn-fase2-con');
-            const boxNov = document.getElementById('qr-novedades-box');
-            const btnEnviar = document.getElementById('btnEnviarMarcajeQr');
-
-            if (tipo === 'sin_novedades') {
-                btnSin.classList.add('active-ok');
-                btnCon.classList.remove('active-warn');
-                boxNov.style.display = 'none';
-                btnEnviar.style.display = 'block';
-            } else {
-                btnCon.classList.add('active-warn');
-                btnSin.classList.remove('active-ok');
-                boxNov.style.display = 'block';
-                btnEnviar.style.display = 'block';
-                document.getElementById('qrNovedadesTexto').focus();
-            }
-        }
-
-        function registrarYEnviarMarcajeQr() {
-            if (!qrPuntoActual || !qrFase1Seleccion || !qrFase2Seleccion) {
-                alert("Completa las dos fases de la encuesta antes de enviar.");
-                return;
-            }
-
-            let detalleNovedad = "Sin novedades";
-            if (qrFase2Seleccion === 'novedades') {
-                detalleNovedad = document.getElementById('qrNovedadesTexto').value.trim();
-                if (!detalleNovedad) {
-                    alert("Por favor, escribe el detalle de la novedad.");
-                    document.getElementById('qrNovedadesTexto').focus();
-                    return;
-                }
-            }
-
-            const sesion = obtenerSesionActiva();
-            const guardiaNombre = sesion ? sesion.nombre : "Guardia Puesto 2";
-            const ahora = new Date();
-            const yyyy = ahora.getFullYear();
-            const mm = String(ahora.getMonth() + 1).padStart(2, '0');
-            const dd = String(ahora.getDate()).padStart(2, '0');
-            const hh = String(ahora.getHours()).padStart(2, '0');
-            const min = String(ahora.getMinutes()).padStart(2, '0');
-            const fechaKey = `${yyyy}-${mm}-${dd}`;
-            const horaStr = `${hh}:${min}`;
-
-            const registro = {
-                puntoKey: qrPuntoActual.key,
-                orden: qrPuntoActual.orden || 0,
-                ubicacion: qrPuntoActual.textoUbicacion || qrPuntoActual.key,
-                estadoRecorrido: qrFase1Seleccion,
-                conNovedades: qrFase2Seleccion === 'novedades',
-                novedadTexto: detalleNovedad,
-                guardia: guardiaNombre,
-                hora: horaStr,
-                timestamp: ahora.toISOString()
-            };
-
-            db.ref(`puesto2/recorridos_logs/${fechaKey}`).push(registro);
-
-            const iconoNov = qrFase2Seleccion === 'novedades' ? "🚨 *NOVEDADES:*" : "✅ *Estado:*";
-            const msgWhatsApp =
-                "BARRIO SOLES DEL OESTE\n\n" +
-                `📍 *CONTROL DE RECORRIDO QR (PUESTO 2)*\n\n` +
-                `🔘 *Punto #${registro.orden}:* ${registro.ubicacion}\n` +
-                `🔸 *Recorrido:* ${registro.estadoRecorrido}\n` +
-                `🔘 *Guardia:* ${registro.guardia}\n` +
-                `🔘 *Fecha y Hora:* ${dd}/${mm}/${yyyy} - ${horaStr} hs\n\n` +
-                `${iconoNov} ${detalleNovedad}`;
-
-            document.getElementById('qr-survey-card').style.display = 'none';
-            window.open("https://wa.me/?text=" + encodeURIComponent(msgWhatsApp), '_blank');
-        }
-
-        function openRecorridoViewerForm() {
-            ocultarTodosSubformulariosHerramientas();
-            document.getElementById('form-recorrido-viewer').style.display = 'block';
-            document.getElementById('back-icon').style.display = 'inline';
-
-            if (!esEjecucionDesdeApk()) {
-                document.getElementById('ruta-apk-blocked').style.display = 'block';
-                document.getElementById('ruta-pin-gate').style.display = 'none';
-                document.getElementById('ruta-viewer-workspace').style.display = 'none';
-                return;
-            }
-
-            document.getElementById('ruta-apk-blocked').style.display = 'none';
-
-            if (!qrPinValidado) {
-                document.getElementById('ruta-pin-gate').style.display = 'block';
-                document.getElementById('ruta-viewer-workspace').style.display = 'none';
-                document.getElementById('rutaPinInput').value = "";
-                return;
-            }
-
-            document.getElementById('ruta-pin-gate').style.display = 'none';
-            document.getElementById('ruta-viewer-workspace').style.display = 'block';
-
-            const filtroInput = document.getElementById('rutaFechaFiltro');
-            if (!filtroInput.value) {
-                const hoy = new Date();
-                const yyyy = hoy.getFullYear();
-                const mm = String(hoy.getMonth() + 1).padStart(2, '0');
-                const dd = String(hoy.getDate()).padStart(2, '0');
-                filtroInput.value = `${yyyy}-${mm}-${dd}`;
-            }
-            renderizarVistaRecorrido();
+            return null;
         }
 
         function renderizarVistaRecorrido() {
+            inicializarMapaRecorrido();
+
             const fechaSel = document.getElementById('rutaFechaFiltro').value;
             const puntosObj = cloudState.puntos_qr || {};
             const logsFechaObj = (cloudState.recorridos_logs && cloudState.recorridos_logs[fechaSel]) ? cloudState.recorridos_logs[fechaSel] : {};
-            const listaLogs = Object.values(logsFechaObj);
+            const listaLogs = Object.values(logsFechaObj).sort((a, b) => {
+                const ta = a.timestamp ? new Date(a.timestamp).getTime() : 0;
+                const tb = b.timestamp ? new Date(b.timestamp).getTime() : 0;
+                return ta - tb;
+            });
 
             const puntosOrdenados = Object.keys(puntosObj)
                 .map(k => ({ key: k, ...puntosObj[k] }))
@@ -2501,12 +1867,38 @@
             const contenedor = document.getElementById('ruta-lista-puntos');
             contenedor.innerHTML = '';
 
+            if (capaRecorridoGrupo) {
+                capaRecorridoGrupo.clearLayers();
+            }
+
+            const coordenadasCamino = [];
             let completados = 0;
 
             puntosOrdenados.forEach(p => {
                 const marcajesPunto = listaLogs.filter(l => l.puntoKey === p.key);
                 const ultimoMarcaje = marcajesPunto.length > 0 ? marcajesPunto[marcajesPunto.length - 1] : null;
                 if (ultimoMarcaje) completados++;
+
+                const coords = obtenerCoordenadasPuntoRecorrido(p);
+                if (coords && capaRecorridoGrupo) {
+                    const colorPin = ultimoMarcaje
+                        ? (ultimoMarcaje.conNovedades ? '#d63031' : '#00b894')
+                        : '#64748b';
+
+                    L.circleMarker(coords, {
+                        radius: 7,
+                        color: '#ffffff',
+                        weight: 2,
+                        fillColor: colorPin,
+                        fillOpacity: 0.95
+                    })
+                    .bindPopup(`<b>#${p.orden || '-'} - ${p.textoUbicacion || p.key}</b><br>${ultimoMarcaje ? `${ultimoMarcaje.hora} hs • ${ultimoMarcaje.novedadTexto}` : 'Pendiente'}`)
+                    .addTo(capaRecorridoGrupo);
+
+                    if (ultimoMarcaje) {
+                        coordenadasCamino.push(coords);
+                    }
+                }
 
                 const div = document.createElement('div');
                 div.className = `ruta-step-item ${ultimoMarcaje ? 'done' : 'pending'}`;
@@ -2536,6 +1928,15 @@
                 `;
                 contenedor.appendChild(div);
             });
+
+            if (mapaRecorridoObj && capaRecorridoGrupo && coordenadasCamino.length > 1) {
+                const lineaRuta = L.polyline(coordenadasCamino, {
+                    color: '#0084d1',
+                    weight: 4,
+                    opacity: 0.85
+                }).addTo(capaRecorridoGrupo);
+                mapaRecorridoObj.fitBounds(lineaRuta.getBounds(), { padding: [20, 20] });
+            }
 
             document.getElementById('rutaResumenProgreso').value = `${completados} / ${puntosOrdenados.length} pts`;
         }
@@ -3547,7 +2948,7 @@
                 "Moto: " + combMoto + "\n" +
                 "Bidón : " + bidon + "\n\n" +
                 "🔸 BALIZA AZUL: " + motoBaliza + "\n" +
-                "🔸 Casco:  " + motoCasco + "\n" +
+                "🔸 Casco:  " + casco + "\n" +
                 "🔸 Estado General:\n" +
                 motoEstado + "\n\n" +
                 "✨ CONTROL DE ELEMENTOS DE TRABAJO:\n\n" +
@@ -4155,11 +3556,9 @@
                         .aj-board { display: grid !important; grid-template-columns: repeat(8, minmax(0, 1fr)) !important; grid-template-rows: repeat(8, 1fr) !important; width: 100% !important; height: 100% !important; border: 2px solid var(--border-color); border-radius: 8px; overflow: hidden; user-select: none; }
                         .aj-sq { display: flex !important; align-items: center !important; justify-content: center !important; width: 100% !important; height: 100% !important; min-width: 0 !important; min-height: 0 !important; aspect-ratio: 1 / 1 !important; line-height: 1 !important; padding: 0 !important; margin: 0 !important; font-size: clamp(1.05rem, 4.7vw, 2.2rem); cursor: pointer; position: relative; overflow: hidden; }
 
-                        /* Casillas pensadas para resaltar piezas claras y oscuras con fuerza */
                         .aj-sq.light { background: #f3ead8; }
                         .aj-sq.dark { background: #5c7c8a; }
 
-                        /* Contraste alto para piezas blancas y negras */
                         .aj-piece { display: inline-flex; align-items: center; justify-content: center; width: 84%; height: 84%; border-radius: 50%; font-weight: 900; line-height: 1; transition: transform 0.12s ease; }
                         .aj-piece.w {
                             color: #ffffff;
@@ -4252,7 +3651,6 @@
                             </div>
                         </div>
 
-                        <!-- HISTORIAL DE PARTIDAS Y GRABACIÓN -->
                         <div class="aj-card">
                             <h3 style="font-size:0.95rem; color:var(--header-bg); margin-bottom:8px;">📜 Historial de Partidas y Análisis de Jugadas</h3>
                             <div id="ajHistorialLista"><div style="font-size:0.8rem; color:var(--text-muted);">Aún no hay partidas guardadas.</div></div>
